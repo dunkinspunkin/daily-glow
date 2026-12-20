@@ -1,4 +1,4 @@
-const CACHE = 'daily-glow-v2'
+const CACHE = 'daily-glow-v4'
 const BASE = new URL('./', self.location.href)
 
 function asset(path) {
@@ -15,9 +15,20 @@ const PRECACHE = [
   './favicon.svg',
 ].map(asset)
 
+const AVATARS = [
+  './avatars/avatar-serve.webp',
+  './avatars/avatar-happy.webp',
+  './avatars/avatar-neutral.webp',
+  './avatars/avatar-sad.webp',
+].map(asset)
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()),
+    caches.open(CACHE).then((cache) =>
+      cache.addAll(PRECACHE).then(() =>
+        Promise.all(AVATARS.map((url) => cache.add(url).catch(() => undefined))),
+      ),
+    ).then(() => self.skipWaiting()),
   )
 })
 
