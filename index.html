@@ -233,6 +233,41 @@
         </button>
       </div>
     </div>
+
+    <!-- Log Food Modal -->
+    <div id="logFoodModal" class="hidden fixed inset-0 bg-charcoal/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-[400px] max-h-[92vh] overflow-y-auto no-scrollbar bg-white rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-charcoal">Log Food 🍽️</h3>
+          <button id="closeFoodModal" class="w-8 h-8 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
+        </div>
+        <div class="flex gap-1.5">
+          <button data-food-meal="breakfast" class="food-meal-pill tap-spring flex-1 py-2 rounded-full text-[11px] font-extrabold border bg-cream text-charcoal/70 border-sage">Breakfast</button>
+          <button data-food-meal="lunch" class="food-meal-pill tap-spring flex-1 py-2 rounded-full text-[11px] font-extrabold border bg-cream text-charcoal/70 border-sage">Lunch</button>
+          <button data-food-meal="dinner" class="food-meal-pill tap-spring flex-1 py-2 rounded-full text-[11px] font-extrabold border bg-cream text-charcoal/70 border-sage">Dinner</button>
+          <button data-food-meal="snacks" class="food-meal-pill tap-spring flex-1 py-2 rounded-full text-[11px] font-extrabold border bg-cream text-charcoal/70 border-sage">Snacks</button>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-charcoal/70 block mb-1">What did you eat?</label>
+          <input id="foodTextInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="e.g., 2 eggs and toast" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="quickFoodChips">
+          <button data-quick-food="2 Boiled Eggs" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">2 Boiled Eggs</button>
+          <button data-quick-food="Oatmeal + Banana" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">Oatmeal + Banana</button>
+          <button data-quick-food="Chicken &amp; Rice" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">Chicken &amp; Rice</button>
+          <button data-quick-food="Greek Yogurt" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">Greek Yogurt</button>
+          <button data-quick-food="Protein Shake" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">Protein Shake</button>
+          <button data-quick-food="Avocado Toast" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">Avocado Toast</button>
+          <button data-quick-food="Grilled Salmon" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">Grilled Salmon</button>
+          <button data-quick-food="Milk Tea" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">Milk Tea</button>
+          <button data-quick-food="Slice of Cake" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">Slice of Cake</button>
+        </div>
+        <div id="foodPreviewBox" class="rounded-2xl bg-cream/80 border border-sage p-3 space-y-2"></div>
+        <button id="saveFoodBtn" class="w-full py-3 rounded-2xl bg-tealcourt text-white font-bold text-sm shadow-md tap-spring">
+          Save &amp; Log Meal
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -280,6 +315,7 @@
         meals: JSON.parse(JSON.stringify(DEFAULT_MEALS)),
         water: 0, // out of 8
         goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
+        mealLogs: { breakfast: [], lunch: [], dinner: [], snacks: [] },
       };
     }
 
@@ -294,6 +330,7 @@
           if (!parsed.days[today]) {
             parsed.days[today] = createEmptyDay();
           }
+          Object.values(parsed.days).forEach(d => ensureMealLogs(d));
           return parsed;
         }
       } catch (e) {
@@ -338,7 +375,7 @@
       if (!state.days[key]) {
         state.days[key] = createEmptyDay();
       }
-      return state.days[key];
+      return ensureMealLogs(state.days[key]);
     }
 
     function getDayStats(dayData) {
@@ -371,15 +408,26 @@
     }
 
     function getAvatarState() {
+      if (getMacroStatus(getTodayData()).overall === 'high') return 'sad';
       if (Date.now() < celebrationUntil) return 'happy';
       const { pct } = getDayStats(getTodayData());
-      if (pct === 0) return 'sad';
+      if (pct === 0) return getMacroStatus(getTodayData()).count > 0 ? 'serve' : 'sad';
       if (pct < 40) return 'serve';
       if (pct < 80) return 'neutral';
       return 'happy';
     }
 
     function getAvatarMeta(mode) {
+      if (mode === 'sad') {
+        const ms = getMacroStatus(getTodayData());
+        if (ms.overall === 'high') {
+          return {
+            badge: 'High on ' + joinNames(ms.high),
+            badgeClass: 'bg-[#EF4444]/15 text-[#DC2626]',
+            nudge: 'High on ' + joinNames(ms.high) + ' — hydrate & keep the next meal light 💧',
+          };
+        }
+      }
       switch (mode) {
         case 'sad':
           return {
@@ -469,6 +517,591 @@
       }
     }
 
+
+    // =========================================================================
+    // FOOD LOGGING & MACRO STATS (Active athlete: 5'0", 105 lbs)
+    // =========================================================================
+    const MACRO_TARGETS = { calories: 1750, protein: 95, carbs: 215, fat: 55, sugar: 35, sodium: 2000 };
+    const MACRO_KEYS = ['calories', 'protein', 'carbs', 'fat', 'sugar', 'sodium'];
+    const MACRO_INFO = {
+      calories: { label: 'Calories', short: 'kcal', unit: 'kcal' },
+      protein: { label: 'Protein', short: 'P', unit: 'g' },
+      carbs: { label: 'Carbs', short: 'C', unit: 'g' },
+      fat: { label: 'Fat', short: 'F', unit: 'g' },
+      sugar: { label: 'Sugar', short: 'S', unit: 'g' },
+      sodium: { label: 'Sodium', short: 'Na', unit: 'mg' },
+    };
+    const MEAL_IDS = ['breakfast', 'lunch', 'dinner', 'snacks'];
+    const MEAL_LABELS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snacks: 'Snacks' };
+
+    // Per typical serving: [kcal, protein g, carbs g, fat g, sugar g, sodium mg]
+    // [name, aliases (| separated), values, unit words (| separated, optional)]
+    const FOOD_DB = [
+      ['Egg', 'egg|eggs', [72, 6.3, 0.4, 4.8, 0.2, 71]],
+      ['Boiled Egg', 'boiled egg|boiled eggs|hard boiled egg|hard boiled eggs|hard-boiled egg|hard-boiled eggs|soft boiled egg|soft boiled eggs', [78, 6.3, 0.6, 5.3, 0.6, 62]],
+      ['Scrambled Eggs', 'scrambled egg|scrambled eggs', [105, 6.8, 1.0, 8.0, 0.8, 130]],
+      ['Fried Egg', 'fried egg|fried eggs|sunny side up egg', [90, 6.3, 0.4, 7.0, 0.2, 94]],
+      ['Omelette', 'omelette|omelet|tortang talong', [154, 10.6, 0.6, 11.7, 0.4, 155]],
+      ['Egg White', 'egg white|egg whites', [17, 3.6, 0.2, 0.1, 0.2, 55]],
+      ['Oatmeal', 'oatmeal|oats|porridge|overnight oats|lugaw na oats', [150, 5, 27, 3, 1, 5], 'bowl|bowls|cup|cups|serving|servings'],
+      ['Instant Oatmeal Packet', 'instant oatmeal|oatmeal packet|quaker oats', [160, 4, 32, 2, 12, 230], 'packet|packets|sachet|sachets'],
+      ['Toast', 'toast|bread|slice of bread|wheat bread|whole wheat bread|whole grain bread|white bread', [75, 3, 13, 1, 1.5, 140], 'slice|slices|piece|pieces'],
+      ['Pandesal', 'pandesal|pan de sal', [120, 3.5, 23, 1.5, 4, 200], 'piece|pieces|pc|pcs'],
+      ['Bagel', 'bagel', [250, 10, 49, 1.5, 5, 430]],
+      ['Croissant', 'croissant', [230, 4.7, 26, 12, 6, 420]],
+      ['Pancakes', 'pancake|pancakes|hotcakes', [175, 5, 22, 7, 4, 330], 'piece|pieces|pc|pcs'],
+      ['Waffle', 'waffle|waffles', [218, 6, 25, 11, 4, 383]],
+      ['Cereal', 'cereal|cornflakes|corn flakes', [110, 2, 24, 0.5, 8, 200], 'bowl|bowls|cup|cups|serving|servings'],
+      ['Granola', 'granola|muesli', [200, 5, 32, 6, 12, 30], 'cup|cups|bowl|bowls'],
+      ['White Rice', 'rice|white rice|steamed rice|kanin|plain rice|sinangag', [205, 4.3, 45, 0.4, 0.1, 2], 'cup|cups|bowl|bowls|serving|servings|plate|plates'],
+      ['Brown Rice', 'brown rice', [215, 5, 45, 1.8, 0.7, 10], 'cup|cups|bowl|bowls|serving|servings'],
+      ['Garlic Rice', 'garlic rice|garlic fried rice', [250, 4.5, 45, 6, 0.2, 250], 'cup|cups|bowl|bowls|serving|servings'],
+      ['Fried Rice', 'fried rice', [330, 8, 50, 10, 1, 600], 'cup|cups|bowl|bowls|serving|servings|plate|plates'],
+      ['Chicken Breast', 'chicken breast|grilled chicken breast|grilled chicken|chicken|boiled chicken|chicken fillet', [165, 31, 0, 3.6, 0, 74], 'piece|pieces|pc|pcs|serving|servings|fillet|fillets'],
+      ['Fried Chicken', 'fried chicken|chicken fried', [320, 28, 10, 18, 0, 500], 'piece|pieces|pc|pcs'],
+      ['Chicken Adobo', 'chicken adobo|adobong manok', [300, 30, 5, 17, 2, 900], 'piece|pieces|pc|pcs|serving|servings'],
+      ['Pork Adobo', 'pork adobo|adobo|adobong baboy', [380, 24, 6, 28, 2, 950], 'piece|pieces|pc|pcs|serving|servings'],
+      ['Chicken Tinola', 'tinola|chicken tinola|tinolang manok', [250, 28, 8, 11, 3, 800], 'bowl|bowls|serving|servings'],
+      ['Sinigang', 'sinigang|pork sinigang|sinigang na baboy|sinigang na isda', [300, 22, 12, 18, 4, 900], 'bowl|bowls|serving|servings'],
+      ['Sinigang na Salmon', 'sinigang na salmon|salmon sinigang', [280, 24, 10, 15, 3, 850], 'bowl|bowls|serving|servings'],
+      ['Chicken Inasal', 'inasal|chicken inasal', [350, 35, 3, 21, 2, 700], 'piece|pieces|pc|pcs'],
+      ['Lechon Kawali', 'lechon kawali|lechon|bagnet', [450, 22, 2, 39, 0, 500], 'serving|servings|piece|pieces'],
+      ['Sisig', 'sisig|pork sisig', [420, 25, 6, 33, 2, 900], 'serving|servings|plate|plates'],
+      ['Menudo', 'menudo', [320, 22, 15, 19, 5, 800], 'serving|servings|cup|cups'],
+      ['Afritada', 'afritada|chicken afritada', [300, 24, 14, 16, 5, 750], 'serving|servings|cup|cups'],
+      ['Caldereta', 'caldereta|kaldereta', [420, 26, 14, 29, 5, 850], 'serving|servings|cup|cups'],
+      ['Kare-Kare', 'kare kare|kare-kare|karekare', [450, 25, 15, 33, 5, 800], 'serving|servings|cup|cups'],
+      ['Bistek', 'bistek|beef steak|bistek tagalog', [330, 28, 8, 20, 3, 850], 'serving|servings'],
+      ['Beef Tapa', 'tapa|beef tapa|tapsilog', [250, 24, 4, 15, 3, 800], 'serving|servings'],
+      ['Tocino', 'tocino|pork tocino|tosilog', [300, 18, 15, 18, 14, 700], 'serving|servings'],
+      ['Longganisa', 'longganisa|longanisa|longsilog', [180, 8, 6, 14, 4, 450], 'piece|pieces|pc|pcs|link|links'],
+      ['Corned Beef', 'corned beef', [250, 15, 5, 19, 1, 900], 'can|cans|serving|servings'],
+      ['Spam', 'spam|luncheon meat', [180, 7, 2, 16, 1, 790], 'slice|slices'],
+      ['Hotdog', 'hotdog|hot dog|sausage', [150, 5, 2, 13, 1, 500], 'piece|pieces|pc|pcs'],
+      ['Bacon', 'bacon', [45, 3, 0.1, 3.3, 0, 190], 'strip|strips|slice|slices|piece|pieces'],
+      ['Ham', 'ham', [60, 9, 1, 2, 1, 400], 'slice|slices'],
+      ['Burger Patty', 'beef patty|burger patty|ground beef', [250, 20, 0, 18, 0, 75]],
+      ['Grilled Salmon', 'grilled salmon|salmon|baked salmon', [350, 34, 0, 22, 0, 100], 'fillet|fillets|piece|pieces|serving|servings'],
+      ['Bangus', 'bangus|milkfish|grilled bangus|daing na bangus', [300, 30, 0, 19, 0, 250], 'piece|pieces|serving|servings'],
+      ['Tilapia', 'tilapia|grilled tilapia', [220, 34, 0, 8, 0, 120], 'piece|pieces|serving|servings'],
+      ['Tuna', 'tuna|canned tuna|tuna flakes', [130, 28, 0, 1, 0, 350], 'can|cans|serving|servings'],
+      ['Tuna Sandwich', 'tuna sandwich', [380, 22, 35, 16, 4, 700]],
+      ['Sardines', 'sardines|sardinas', [190, 22, 1, 10, 1, 500], 'can|cans'],
+      ['Shrimp', 'shrimp|shrimps|prawns|hipon', [100, 20, 1, 1.5, 0, 300], 'serving|servings|cup|cups'],
+      ['Fish Fillet', 'fish|fish fillet|fried fish|grilled fish', [250, 28, 5, 12, 0, 200], 'piece|pieces|serving|servings'],
+      ['Tofu', 'tofu|tokwa|fried tofu', [180, 14, 6, 11, 1, 15], 'serving|servings|piece|pieces|block|blocks'],
+      ['Tempeh', 'tempeh', [160, 15, 9, 9, 0, 9], 'serving|servings'],
+      ['Avocado', 'avocado', [240, 3, 12, 22, 1, 10], 'piece|pieces'],
+      ['Avocado Toast', 'avocado toast', [250, 7, 26, 14, 2, 280], 'slice|slices|piece|pieces'],
+      ['Banana', 'banana|bananas|saging|lakatan', [105, 1.3, 27, 0.4, 14, 1], 'piece|pieces|pc|pcs'],
+      ['Apple', 'apple|apples', [95, 0.5, 25, 0.3, 19, 2], 'piece|pieces|pc|pcs'],
+      ['Orange', 'orange|oranges|dalanghita', [62, 1.2, 15, 0.2, 12, 0], 'piece|pieces|pc|pcs'],
+      ['Mango', 'mango|mangoes|mangga', [200, 2.8, 50, 1.3, 45, 3], 'piece|pieces|cup|cups'],
+      ['Papaya', 'papaya', [60, 0.7, 15, 0.4, 11, 12], 'cup|cups|slice|slices'],
+      ['Watermelon', 'watermelon|pakwan', [46, 0.9, 11.5, 0.2, 9, 2], 'cup|cups|slice|slices'],
+      ['Pineapple', 'pineapple|pinya', [82, 0.9, 22, 0.2, 16, 2], 'cup|cups'],
+      ['Grapes', 'grapes', [104, 1.1, 27, 0.2, 23, 3], 'cup|cups'],
+      ['Berries', 'berries|blueberries|strawberries|mixed berries|raspberry|raspberries', [70, 1, 17, 0.4, 10, 2], 'cup|cups|handful|handfuls'],
+      ['Salad', 'salad|green salad|garden salad|mixed greens', [120, 3, 10, 7, 4, 200], 'bowl|bowls|serving|servings|plate|plates'],
+      ['Caesar Salad', 'caesar salad|chicken caesar salad', [350, 15, 15, 25, 3, 700], 'bowl|bowls|serving|servings'],
+      ['Broccoli', 'broccoli', [55, 3.7, 11, 0.6, 2.2, 33], 'cup|cups|serving|servings'],
+      ['Vegetables', 'vegetables|veggies|mixed vegetables|pinakbet|chop suey|chopsuey|steamed vegetables', [80, 3, 12, 2, 5, 300], 'cup|cups|serving|servings|bowl|bowls'],
+      ['Sweet Potato', 'sweet potato|kamote|camote', [115, 2, 27, 0.1, 6, 40], 'piece|pieces'],
+      ['Potato', 'potato|potatoes|baked potato|boiled potato', [160, 4, 37, 0.2, 2, 15], 'piece|pieces'],
+      ['Corn', 'corn|mais', [125, 4.7, 27, 1.5, 6, 15], 'piece|pieces|cup|cups|cob|cobs'],
+      ['Greek Yogurt', 'greek yogurt|yoghurt|yogurt|greek yoghurt', [130, 17, 8, 4, 6, 60], 'cup|cups|serving|servings|tub|tubs'],
+      ['Cottage Cheese', 'cottage cheese', [110, 12, 5, 5, 4, 400], 'cup|cups|serving|servings'],
+      ['Cheese', 'cheese|cheddar|cheese slice', [80, 5, 1, 6.5, 0.1, 180], 'slice|slices|piece|pieces'],
+      ['Milk', 'milk|fresh milk|glass of milk', [150, 8, 12, 8, 12, 105], 'cup|cups|glass|glasses'],
+      ['Protein Shake', 'protein shake|whey|whey protein|protein powder|protein drink', [160, 30, 5, 2, 2, 130], 'scoop|scoops|serving|servings|shake|shakes'],
+      ['Peanut Butter', 'peanut butter', [95, 4, 3.5, 8, 1.5, 75], 'tbsp|tablespoon|tablespoons|serving|servings'],
+      ['Almonds', 'almonds|almond|nuts|mixed nuts|cashews', [165, 6, 6, 14, 1.2, 0], 'handful|handfuls|serving|servings|oz'],
+      ['Chia Seeds', 'chia|chia seeds', [60, 2, 5, 4, 0, 2], 'tbsp|tablespoon|tablespoons'],
+      ['Coffee', 'coffee|black coffee|americano|espresso', [5, 0.3, 0, 0, 0, 5], 'cup|cups|glass|glasses|shot|shots'],
+      ['Latte', 'latte|cappuccino|cafe latte|flat white', [150, 8, 13, 7, 12, 110], 'cup|cups|glass|glasses'],
+      ['Iced Coffee', 'iced coffee|iced latte|cold brew', [120, 3, 20, 3, 18, 80], 'cup|cups|glass|glasses'],
+      ['Milk Tea', 'milk tea|milktea|bubble tea|boba|boba tea', [350, 3, 65, 8, 50, 100], 'cup|cups|glass|glasses'],
+      ['Soda', 'soda|coke|cola|soft drink|softdrink|sprite|pepsi', [150, 0, 39, 0, 39, 40], 'can|cans|glass|glasses|bottle|bottles|cup|cups'],
+      ['Juice', 'juice|orange juice|apple juice|fruit juice', [110, 1.5, 26, 0.3, 22, 10], 'glass|glasses|cup|cups|bottle|bottles'],
+      ['Tea', 'tea|green tea|hot tea', [2, 0, 0.5, 0, 0, 5], 'cup|cups|glass|glasses'],
+      ['Hot Chocolate', 'hot chocolate|chocolate drink|milo', [190, 6, 30, 5, 25, 150], 'cup|cups|glass|glasses'],
+      ['Sports Drink', 'sports drink|gatorade|pocari|pocari sweat', [80, 0, 21, 0, 20, 160], 'bottle|bottles|glass|glasses'],
+      ['Coconut Water', 'coconut water|buko juice|buko', [45, 1.7, 9, 0.5, 6, 250], 'glass|glasses|cup|cups'],
+      ['Smoothie', 'smoothie|fruit smoothie|banana smoothie', [220, 5, 45, 2, 35, 60], 'cup|cups|glass|glasses'],
+      ['Donut', 'donut|doughnut|donuts', [250, 4, 30, 13, 14, 250], 'piece|pieces|pc|pcs'],
+      ['Cake', 'cake|slice of cake|chocolate cake|birthday cake', [350, 4, 50, 15, 35, 300], 'slice|slices|piece|pieces|pc|pcs'],
+      ['Cupcake', 'cupcake|cupcakes|muffin', [300, 4, 45, 12, 30, 250], 'piece|pieces|pc|pcs'],
+      ['Ice Cream', 'ice cream|icecream|halo halo|halo-halo', [270, 5, 31, 14, 28, 105], 'scoop|scoops|cup|cups|serving|servings|bowl|bowls'],
+      ['Fries', 'fries|french fries', [365, 4, 48, 17, 0.4, 250], 'serving|servings|order|orders'],
+      ['Burger', 'burger|hamburger|cheeseburger', [450, 25, 40, 22, 8, 800], 'piece|pieces|pc|pcs'],
+      ['Pizza', 'pizza', [285, 12, 36, 10, 4, 640], 'slice|slices|piece|pieces|pc|pcs'],
+      ['Chips', 'chips|potato chips|tortilla chips|piattos', [270, 3, 27, 17, 1, 300], 'bag|bags|serving|servings|pack|packs'],
+      ['Chocolate', 'chocolate|chocolate bar|candy', [220, 3, 25, 13, 23, 35], 'bar|bars|piece|pieces'],
+      ['Cookie', 'cookie|cookies|biscuit|biscuits', [80, 1, 11, 3.5, 6, 60], 'piece|pieces|pc|pcs'],
+      ['Instant Noodles', 'instant noodles|noodles|ramen|lucky me|pancit canton|cup noodles', [380, 8, 52, 15, 3, 1500], 'pack|packs|packet|packets|cup|cups|bowl|bowls'],
+      ['Pasta', 'pasta|spaghetti|carbonara|alfredo', [400, 14, 60, 12, 8, 600], 'plate|plates|bowl|bowls|serving|servings|cup|cups'],
+      ['Pancit', 'pancit|pancit bihon|bihon|pancit canton guisado', [350, 12, 55, 9, 4, 800], 'plate|plates|serving|servings'],
+      ['Lumpia', 'lumpia|spring roll|spring rolls|lumpiang shanghai', [80, 3, 8, 4, 1, 150], 'piece|pieces|pc|pcs|roll|rolls'],
+      ['Sandwich', 'sandwich|ham sandwich|club sandwich', [300, 15, 35, 11, 4, 650]],
+      ['Burrito', 'burrito|wrap|chicken wrap', [500, 25, 55, 20, 4, 1100]],
+      ['Sushi', 'sushi|sushi roll|maki', [250, 9, 38, 7, 6, 600], 'roll|rolls|serving|servings|piece|pieces'],
+      ['Soup', 'soup|broth|miso soup|bulalo|nilaga', [150, 10, 12, 6, 3, 800], 'bowl|bowls|cup|cups'],
+      ['Arroz Caldo', 'arroz caldo|goto', [300, 15, 45, 6, 1, 900], 'bowl|bowls'],
+      ['Champorado', 'champorado', [300, 6, 55, 6, 25, 150], 'bowl|bowls'],
+      ['Taho', 'taho', [250, 8, 45, 3, 35, 40], 'cup|cups'],
+      ['Turon', 'turon|banana cue|bananacue|kamote cue', [180, 2, 35, 5, 22, 50], 'piece|pieces|pc|pcs'],
+      ['Ensaymada', 'ensaymada', [300, 6, 38, 14, 15, 250], 'piece|pieces|pc|pcs'],
+      ['Bibingka', 'bibingka|puto|kutsinta', [200, 4, 38, 4, 15, 150], 'piece|pieces|pc|pcs'],
+      ['Halo', 'ube halaya|leche flan|flan', [300, 6, 45, 11, 38, 120], 'slice|slices|serving|servings'],
+      ['Protein Bar', 'protein bar|granola bar|energy bar', [200, 20, 22, 7, 8, 150], 'bar|bars'],
+      ['Honey', 'honey', [64, 0.1, 17, 0, 17, 1], 'tbsp|tablespoon|tablespoons'],
+      ['Sugar', 'sugar|brown sugar', [48, 0, 12.5, 0, 12.5, 0], 'tbsp|tablespoon|tablespoons|tsp|teaspoon|teaspoons'],
+      ['Olive Oil', 'olive oil|oil|cooking oil', [120, 0, 0, 14, 0, 0], 'tbsp|tablespoon|tablespoons'],
+      ['Butter', 'butter|margarine', [100, 0.1, 0, 11, 0, 90], 'tbsp|tablespoon|tablespoons|pat|pats'],
+      ['Ketchup', 'ketchup|banana ketchup', [20, 0.2, 5, 0, 4, 160], 'tbsp|tablespoon|tablespoons'],
+      ['Mayonnaise', 'mayonnaise|mayo', [90, 0.1, 0.1, 10, 0.1, 90], 'tbsp|tablespoon|tablespoons'],
+      ['Soy Sauce', 'soy sauce|toyo', [10, 1, 1, 0, 0, 900], 'tbsp|tablespoon|tablespoons'],
+      ['Water', 'water|tubig', [0, 0, 0, 0, 0, 0], 'glass|glasses|cup|cups|bottle|bottles'],
+    ].map(([name, aliases, v, units]) => ({
+      name, aliases: aliases.split('|'),
+      kcal: v[0], protein: v[1], carbs: v[2], fat: v[3], sugar: v[4], sodium: v[5],
+      units: units ? units.split('|') : [],
+    }));
+
+    const NUMBER_WORDS = {
+      a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+      half: 0.5, quarter: 0.25, couple: 2, dozen: 12,
+    };
+    const GENERIC_UNITS = ['cup','cups','slice','slices','piece','pieces','pc','pcs','bowl','bowls','glass','glasses','serving','servings','plate','plates','can','cans','scoop','scoops','tbsp','tablespoon','tablespoons','tsp','teaspoon','teaspoons','handful','handfuls','packet','packets','pack','packs','bag','bags','bottle','bottles','fillet','fillets','strip','strips','bar','bars','roll','rolls','link','links','tub','tubs','order','orders','sachet','sachets','oz','g','grams'];
+    const SKIP_WORDS = ['of', 'x', 'some', 'the', 'my', 'with', 'fresh', 'hot', 'cold', 'large', 'small', 'medium', 'big'];
+
+    function escapeRegExp(s) { return s.replace(/[.*+?^$()|[\]\\]/g, '\\$&'); }
+
+    function parseQuantityToken(tok) {
+      if (/^\d+(\.\d+)?$/.test(tok)) return parseFloat(tok);
+      if (/^\d+\/\d+$/.test(tok)) { const [a, b] = tok.split('/').map(Number); return b ? a / b : 1; }
+      if (NUMBER_WORDS[tok] !== undefined) return NUMBER_WORDS[tok];
+      return null;
+    }
+
+    function matchFood(text) {
+      let best = null;
+      for (const food of FOOD_DB) {
+        for (const alias of food.aliases) {
+          const re = new RegExp('(^|\\s)' + escapeRegExp(alias) + '(?=\\s|$)');
+          const m = re.exec(text);
+          if (m && (!best || alias.length > best.alias.length)) {
+            best = { food, alias, index: m.index + m[1].length };
+          }
+        }
+      }
+      return best;
+    }
+
+    function roundMacro(v, key) {
+      if (key === 'calories' || key === 'sodium') return Math.round(v);
+      return Math.round(v * 10) / 10;
+    }
+
+    function parseFoodText(input) {
+      const raw = String(input || '').trim();
+      if (!raw) return { items: [], totals: zeroMacros(), unknown: [] };
+      const normalized = raw.toLowerCase()
+        .replace(/[()]/g, ' ')
+        .replace(/\s*&\s*/g, ' + ')
+        .replace(/\s+and\s+/g, ' + ')
+        .replace(/\s+plus\s+/g, ' + ')
+        .replace(/\s+with\s+/g, ' + ')
+        .replace(/[,;]/g, ' + ').replace(/(^|[^\d])\/|\/([^\d]|$)/g, '$1 + $2');
+      const segments = normalized.split('+').map(s => s.trim()).filter(Boolean);
+      const items = [];
+      const unknown = [];
+      for (const seg of segments) {
+        const tokens = seg.split(/\s+/);
+        let qty = null;
+        let qtyText = '';
+        let i = 0;
+        // leading quantity: "2", "1.5", "1/2", "half", "two", "a"
+        const q0 = parseQuantityToken(tokens[0]);
+        if (q0 !== null && tokens.length > 1) {
+          qty = q0; qtyText = tokens[0]; i = 1;
+          // "1 and a half" not supported; "half a" -> handled: half then a (skip)
+          if (tokens[i] && NUMBER_WORDS[tokens[i]] !== undefined && tokens[i] !== 'a' && tokens[i] !== 'an' && qtyText !== 'half') {
+            // ignore
+          }
+        }
+        let rest = tokens.slice(i).filter(t => !(qty !== null && (t === 'a' || t === 'an')));
+        // unit word right after quantity
+        let unit = null;
+        if (qty !== null && rest.length > 1 && GENERIC_UNITS.includes(rest[0])) {
+          unit = rest[0]; rest = rest.slice(1);
+        }
+        rest = rest.filter((t, idx) => !(t === 'of' && idx === 0));
+        const foodText = rest.join(' ');
+        const found = matchFood(foodText) || matchFood(seg);
+        if (found) {
+          if (qty === null) {
+            // quantity might appear after the food ("eggs 2")
+            const after = foodText.split(/\s+/);
+            const last = parseQuantityToken(after[after.length - 1]);
+            qty = (after.length > 1 && last !== null && /^\d/.test(after[after.length - 1])) ? last : 1;
+          }
+          const f = found.food;
+          const mult = qty;
+          const display = (mult !== 1 ? formatQty(mult) + ' ' : '') + (unit ? unit + ' ' : '') + pluralName(f.name, mult);
+          items.push({
+            name: display.trim(),
+            qty: mult,
+            matched: true,
+            calories: roundMacro(f.kcal * mult, 'calories'),
+            protein: roundMacro(f.protein * mult, 'protein'),
+            carbs: roundMacro(f.carbs * mult, 'carbs'),
+            fat: roundMacro(f.fat * mult, 'fat'),
+            sugar: roundMacro(f.sugar * mult, 'sugar'),
+            sodium: roundMacro(f.sodium * mult, 'sodium'),
+          });
+        } else {
+          const q = qty === null ? 1 : qty;
+          const label = rest.filter(t => !SKIP_WORDS.includes(t)).join(' ') || seg;
+          unknown.push(label);
+          items.push({
+            name: (q !== 1 ? formatQty(q) + ' ' : '') + label.replace(/\b\w/g, c => c.toUpperCase()),
+            qty: q,
+            matched: false,
+            calories: Math.round(200 * q), protein: roundMacro(6 * q, 'protein'), carbs: roundMacro(25 * q, 'carbs'),
+            fat: roundMacro(8 * q, 'fat'), sugar: roundMacro(6 * q, 'sugar'), sodium: Math.round(350 * q),
+          });
+        }
+      }
+      return { items, totals: sumItems(items), unknown };
+    }
+
+    function pluralName(name, q) {
+      if (q <= 1) return name;
+      if (/s$/.test(name)) return name;
+      const map = { 'Egg': 'Eggs', 'Boiled Egg': 'Boiled Eggs', 'Fried Egg': 'Fried Eggs', 'Banana': 'Bananas', 'Apple': 'Apples', 'Orange': 'Oranges', 'Pancake': 'Pancakes', 'Potato': 'Potatoes', 'Sweet Potato': 'Sweet Potatoes', 'Donut': 'Donuts', 'Cupcake': 'Cupcakes', 'Cookie': 'Cookies', 'Burger': 'Burgers', 'Sandwich': 'Sandwiches', 'Hotdog': 'Hotdogs' };
+      return map[name] || name;
+    }
+
+    function formatQty(q) {
+      if (Math.abs(q - 0.5) < 0.001) return '½';
+      if (Math.abs(q - 0.25) < 0.001) return '¼';
+      return String(Math.round(q * 100) / 100);
+    }
+
+    function zeroMacros() { return { calories: 0, protein: 0, carbs: 0, fat: 0, sugar: 0, sodium: 0 }; }
+
+    function sumItems(items) {
+      const t = zeroMacros();
+      for (const it of items) for (const k of MACRO_KEYS) t[k] += Number(it[k]) || 0;
+      for (const k of MACRO_KEYS) t[k] = roundMacro(t[k], k);
+      return t;
+    }
+
+    function ensureMealLogs(dayData) {
+      if (!dayData) return dayData;
+      if (!dayData.mealLogs || typeof dayData.mealLogs !== 'object') dayData.mealLogs = {};
+      for (const id of ['breakfast', 'lunch', 'dinner', 'snacks']) {
+        if (!Array.isArray(dayData.mealLogs[id])) dayData.mealLogs[id] = [];
+      }
+      if (!Array.isArray(dayData.meals)) dayData.meals = JSON.parse(JSON.stringify(DEFAULT_MEALS));
+      return dayData;
+    }
+
+    function getAllFoodLogs(dayData) {
+      ensureMealLogs(dayData);
+      return MEAL_IDS.flatMap(id => dayData.mealLogs[id]);
+    }
+
+    function getMacroTotals(dayData) {
+      return sumItems(getAllFoodLogs(dayData));
+    }
+
+    // 'good' (<=100%), 'moderate' (101-120%), 'high' (>120%; protein only >160%)
+    function getMacroLevel(key, value) {
+      const pct = (value / MACRO_TARGETS[key]) * 100;
+      if (key === 'protein') return pct > 160 ? 'high' : 'good';
+      if (pct > 120) return 'high';
+      if (pct > 100) return 'moderate';
+      return 'good';
+    }
+
+    function getMacroStatus(dayData) {
+      const totals = getMacroTotals(dayData || getTodayData());
+      const levels = {};
+      for (const k of MACRO_KEYS) levels[k] = getMacroLevel(k, totals[k]);
+      const high = MACRO_KEYS.filter(k => levels[k] === 'high');
+      const moderate = MACRO_KEYS.filter(k => levels[k] === 'moderate');
+      const overall = high.length ? 'high' : moderate.length ? 'moderate' : 'good';
+      return { totals, levels, high, moderate, overall, count: getAllFoodLogs(dayData || getTodayData()).length };
+    }
+
+    function joinNames(list) {
+      const names = list.map(k => MACRO_INFO[k].label);
+      if (names.length <= 1) return names.join('');
+      return names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];
+    }
+
+    function fmtNum(n) {
+      const r = Math.round(n * 10) / 10;
+      return r.toLocaleString('en-US');
+    }
+
+    const LEVEL_STYLE = {
+      good: { bar: '#2A9D8F', pill: 'bg-sage text-tealdark', text: 'text-tealcourt', label: 'Healthy' },
+      moderate: { bar: '#F59E0B', pill: 'bg-[#F59E0B]/20 text-[#B45309]', text: 'text-[#D97706]', label: 'Moderate' },
+      high: { bar: '#EF4444', pill: 'bg-[#EF4444]/15 text-[#DC2626]', text: 'text-[#DC2626]', label: 'High' },
+    };
+
+    function renderMacroBar(key, totals, levels, hero = false) {
+      const lvl = levels[key];
+      const st = LEVEL_STYLE[lvl];
+      const target = MACRO_TARGETS[key];
+      const val = totals[key];
+      const pct = Math.round((val / target) * 100);
+      const info = MACRO_INFO[key];
+      const unitSuffix = key === 'calories' ? ' kcal' : ' ' + info.unit;
+      return `
+        <div class="${hero ? '' : 'rounded-2xl bg-cream/80 border border-sage/70 p-2.5'}">
+          <div class="flex items-center justify-between mb-1 gap-1">
+            <span class="${hero ? 'text-xs font-extrabold uppercase tracking-wider text-charcoal/80' : 'text-[11px] font-extrabold text-charcoal/80'}">${hero ? '🔥 Calories' : info.label + ' (' + info.unit + ')'}</span>
+            ${lvl !== 'good' ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${st.pill}">${st.label}</span>` : (hero ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.pill}">${st.label}</span>` : '')}
+          </div>
+          <div class="${hero ? 'h-4' : 'h-2.5'} w-full bg-sage rounded-full overflow-hidden">
+            <div class="bar-fill h-full rounded-full" style="width: ${Math.min(100, pct)}%; background-color: ${st.bar}"></div>
+          </div>
+          <div class="flex items-center justify-between mt-1">
+            <span class="${hero ? 'text-sm' : 'text-[11px]'} font-black ${st.text}">${fmtNum(val)} / ${fmtNum(target)}${unitSuffix}</span>
+            <span class="text-[10px] font-bold text-charcoal/50">${pct}%</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMacroCard(todayData) {
+      const ms = getMacroStatus(todayData);
+      const overallStyle = LEVEL_STYLE[ms.overall];
+      let statusLine;
+      if (ms.count === 0) statusLine = 'Log what you eat to see your numbers 🍽️';
+      else if (ms.overall === 'high') statusLine = `High on ${joinNames(ms.high)} — hydrate & keep the next meal light 💧`;
+      else if (ms.overall === 'moderate') statusLine = `${joinNames(ms.moderate)} a little over target — still okay, go easy next 🧡`;
+      else statusLine = 'Nicely balanced and fueling your game! 🎾';
+      return `
+        <!-- Macro Stats Card -->
+        <section id="macroStatsCard" class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-tealcourt/15 flex items-center justify-center text-base">📊</span>
+              <div>
+                <h2 class="text-sm font-extrabold text-charcoal">Macro Stats</h2>
+                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-sage text-tealdark text-[10px] font-bold">Active 5'0" · 105 lbs · 1,750 kcal goal</span>
+              </div>
+            </div>
+            ${ms.count > 0 ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${overallStyle.pill}">${overallStyle.label}</span>` : ''}
+          </div>
+
+          <div class="bg-cream/90 rounded-2xl p-3 border border-sage">
+            ${renderMacroBar('calories', ms.totals, ms.levels, true)}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            ${['protein', 'carbs', 'fat', 'sugar', 'sodium'].map(k => renderMacroBar(k, ms.totals, ms.levels)).join('')}
+          </div>
+
+          <p class="text-center text-[11px] font-bold ${ms.count > 0 ? overallStyle.text : 'text-charcoal/60'}">${statusLine}</p>
+
+          <button id="quickLogFoodBtn" class="w-full py-2.5 rounded-2xl bg-tealcourt text-white text-xs font-extrabold shadow-sm tap-spring">
+            + Log What You Ate
+          </button>
+        </section>
+      `;
+    }
+
+    function renderMealCard(meal, idx, todayData) {
+      const logs = todayData.mealLogs[meal.id] || [];
+      const kcal = logs.reduce((a, l) => a + (Number(l.calories) || 0), 0);
+      return `
+        <div class="meal-card rounded-2xl border p-3 space-y-2 ${meal.logged ? 'bg-sage/50 border-tealcourt' : 'bg-cream border-sage'}">
+          <div class="flex items-center justify-between">
+            <button data-meal-open="${meal.id}" class="meal-open-btn tap-spring flex items-center gap-2 text-left">
+              <span class="text-lg">${meal.emoji}</span>
+              <div>
+                <span class="text-xs font-extrabold text-charcoal block">${meal.label}</span>
+                <span class="text-[10px] font-semibold text-charcoal/50">${logs.length ? logs.length + (logs.length === 1 ? ' food · ' : ' foods · ') + fmtNum(kcal) + ' kcal' : 'Nothing logged yet'}</span>
+              </div>
+            </button>
+            <button data-meal-idx="${idx}" aria-label="Toggle ${meal.label} logged" class="meal-btn tap-spring w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${meal.logged ? 'bg-tealcourt text-white' : 'bg-white border border-sage text-transparent'}">✓</button>
+          </div>
+          ${logs.length ? `
+            <ul class="space-y-1">
+              ${logs.map(l => `
+                <li class="flex items-center justify-between gap-2 bg-white/80 rounded-xl px-2.5 py-1.5 border border-sage/70">
+                  <span class="text-[11px] font-semibold text-charcoal min-w-0 truncate">${escapeHtml(l.name)} <span class="text-charcoal/55">— ${fmtNum(l.calories)} kcal · ${fmtNum(l.protein)}g P</span></span>
+                  <button data-remove-meal="${meal.id}" data-remove-id="${l.id}" aria-label="Remove ${escapeHtml(l.name)}" class="remove-food-btn tap-spring w-5 h-5 shrink-0 rounded-full bg-cream border border-sage text-charcoal/50 text-[10px] font-black flex items-center justify-center">×</button>
+                </li>
+              `).join('')}
+            </ul>
+          ` : ''}
+          <button data-meal-open="${meal.id}" class="meal-open-btn tap-spring w-full py-1.5 rounded-xl bg-white border border-tealcourt/30 text-tealdark text-[11px] font-extrabold">+ Log Food</button>
+        </div>
+      `;
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+
+    // ---------- Log Food Modal ----------
+    const QUICK_FOODS = ['2 Boiled Eggs', 'Oatmeal + Banana', 'Chicken & Rice', 'Greek Yogurt', 'Protein Shake', 'Avocado Toast', 'Grilled Salmon', 'Milk Tea', 'Slice of Cake'];
+    let foodModalMeal = 'breakfast';
+    let foodPreview = null; // { items, totals, unknown }
+    let foodPreviewEdited = false;
+
+    function suggestMeal() {
+      const h = new Date().getHours();
+      if (h < 11) return 'breakfast';
+      if (h < 15) return 'lunch';
+      if (h < 20) return 'dinner';
+      return 'snacks';
+    }
+
+    function openFoodModal(mealId) {
+      foodModalMeal = MEAL_IDS.includes(mealId) ? mealId : suggestMeal();
+      foodPreview = null;
+      foodPreviewEdited = false;
+      document.getElementById('foodTextInput').value = '';
+      renderFoodModal();
+      document.getElementById('logFoodModal').classList.remove('hidden');
+      setTimeout(() => { const i = document.getElementById('foodTextInput'); if (i) i.focus(); }, 50);
+    }
+
+    function closeFoodModal() {
+      document.getElementById('logFoodModal').classList.add('hidden');
+    }
+
+    function renderFoodModal() {
+      document.querySelectorAll('.food-meal-pill').forEach(b => {
+        const on = b.dataset.foodMeal === foodModalMeal;
+        b.className = 'food-meal-pill tap-spring flex-1 py-2 rounded-full text-[11px] font-extrabold border ' + (on ? 'bg-tealcourt text-white border-tealcourt' : 'bg-cream text-charcoal/70 border-sage');
+      });
+      const box = document.getElementById('foodPreviewBox');
+      const saveBtn = document.getElementById('saveFoodBtn');
+      if (!foodPreview || !foodPreview.items.length) {
+        box.innerHTML = '<p class="text-[11px] font-semibold text-charcoal/50 text-center py-2">Type what you ate or tap a quick-add to preview your numbers.</p>';
+        saveBtn.disabled = true;
+        saveBtn.classList.add('opacity-50');
+        return;
+      }
+      saveBtn.disabled = false;
+      saveBtn.classList.remove('opacity-50');
+      const t = foodPreview.totals;
+      const todayData = getTodayData();
+      const dayTotals = getMacroTotals(todayData);
+      const after = {};
+      for (const k of MACRO_KEYS) after[k] = roundMacro(dayTotals[k] + (Number(t[k]) || 0), k);
+      const afterLevels = {};
+      for (const k of MACRO_KEYS) afterLevels[k] = getMacroLevel(k, after[k]);
+      const afterHigh = MACRO_KEYS.filter(k => afterLevels[k] === 'high');
+      const afterMod = MACRO_KEYS.filter(k => afterLevels[k] === 'moderate');
+
+      box.innerHTML = `
+        <div class="space-y-1">
+          ${foodPreview.items.map(it => `
+            <div class="flex items-center justify-between text-[11px] font-semibold ${it.matched ? 'text-charcoal' : 'text-[#B45309]'}">
+              <span class="truncate">${escapeHtml(it.name)}${it.matched ? '' : ' <span class="text-[9px] font-bold">(estimate — adjust below)</span>'}</span>
+              <span class="shrink-0 text-charcoal/60">${fmtNum(it.calories)} kcal · ${fmtNum(it.protein)}g P</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          ${MACRO_KEYS.map(k => `
+            <label class="block">
+              <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">${MACRO_INFO[k].label} (${MACRO_INFO[k].unit})</span>
+              <input type="number" inputmode="decimal" min="0" step="${k === 'calories' || k === 'sodium' ? '1' : '0.1'}" data-macro-field="${k}" value="${t[k]}" class="macro-field w-full px-2 py-1.5 rounded-xl border border-sage bg-white text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+            </label>
+          `).join('')}
+        </div>
+        <p class="text-[10px] font-semibold text-charcoal/50">You can tweak any number before saving.</p>
+        <div class="rounded-xl px-2.5 py-1.5 text-[11px] font-bold ${afterHigh.length ? 'bg-[#EF4444]/10 text-[#DC2626]' : afterMod.length ? 'bg-[#F59E0B]/15 text-[#B45309]' : 'bg-sage text-tealdark'}">
+          After saving: ${fmtNum(after.calories)} / 1,750 kcal · ${afterHigh.length ? 'High on ' + joinNames(afterHigh) : afterMod.length ? 'Moderate on ' + joinNames(afterMod) : 'Healthy range'}
+        </div>
+      `;
+
+      box.querySelectorAll('.macro-field').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const k = inp.dataset.macroField;
+          foodPreview.totals[k] = Math.max(0, Number(inp.value) || 0);
+          foodPreviewEdited = true;
+        });
+      });
+    }
+
+    function updateFoodPreviewFromText(text) {
+      foodPreview = parseFoodText(text);
+      foodPreviewEdited = false;
+      renderFoodModal();
+    }
+
+    function saveFoodFromModal() {
+      if (!foodPreview || !foodPreview.items.length) {
+        showToast('Type what you ate first');
+        return;
+      }
+      const todayData = getTodayData();
+      ensureMealLogs(todayData);
+      const mealId = foodModalMeal;
+      const stamp = Date.now();
+      let added;
+      if (foodPreviewEdited || foodPreview.items.length === 1) {
+        const name = foodPreview.items.map(i => i.name).join(' + ');
+        const t = foodPreview.totals;
+        added = [{ id: 'f' + stamp, name, calories: roundMacro(+t.calories || 0, 'calories'), protein: roundMacro(+t.protein || 0, 'protein'), carbs: roundMacro(+t.carbs || 0, 'carbs'), fat: roundMacro(+t.fat || 0, 'fat'), sugar: roundMacro(+t.sugar || 0, 'sugar'), sodium: roundMacro(+t.sodium || 0, 'sodium') }];
+      } else {
+        added = foodPreview.items.map((it, i) => ({ id: 'f' + stamp + '_' + i, name: it.name, calories: it.calories, protein: it.protein, carbs: it.carbs, fat: it.fat, sugar: it.sugar, sodium: it.sodium }));
+      }
+      todayData.mealLogs[mealId].push(...added);
+      const meal = todayData.meals.find(m => m.id === mealId);
+      if (meal) meal.logged = true;
+      saveState();
+      closeFoodModal();
+      reactToFoodLog(MEAL_LABELS[mealId] + ' logged! 🍽️');
+      render();
+    }
+
+    // After any food change: red -> sad right away (no celebration), otherwise Happy cheer.
+    function reactToFoodLog(happyMsg) {
+      const ms = getMacroStatus(getTodayData());
+      if (ms.overall === 'high') {
+        celebrationUntil = 0;
+        showToast('High on ' + joinNames(ms.high) + ' — let\'s balance it 💧');
+      } else if (ms.overall === 'moderate') {
+        triggerCelebration(happyMsg + ' A little over on ' + joinNames(ms.moderate));
+      } else {
+        triggerCelebration(happyMsg);
+      }
+    }
+
+    function bindFoodModalEvents() {
+      document.getElementById('closeFoodModal').addEventListener('click', closeFoodModal);
+      document.getElementById('logFoodModal').addEventListener('click', (e) => {
+        if (e.target.id === 'logFoodModal') closeFoodModal();
+      });
+      document.querySelectorAll('.food-meal-pill').forEach(b => {
+        b.addEventListener('click', () => { foodModalMeal = b.dataset.foodMeal; renderFoodModal(); });
+      });
+      const input = document.getElementById('foodTextInput');
+      input.addEventListener('input', () => updateFoodPreviewFromText(input.value));
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+      document.querySelectorAll('.quick-food-chip').forEach(b => {
+        b.addEventListener('click', () => {
+          input.value = b.dataset.quickFood;
+          updateFoodPreviewFromText(input.value);
+        });
+      });
+      document.getElementById('saveFoodBtn').addEventListener('click', saveFoodFromModal);
+    }
+
     // =========================================================================
     // RENDERING VIEWS
     // =========================================================================
@@ -500,7 +1133,7 @@
     }
 
     function renderTodayView() {
-      const todayData = getTodayData();
+      const todayData = ensureMealLogs(getTodayData());
       const stats = getDayStats(todayData);
       const mode = getAvatarState();
       const meta = getAvatarMeta(mode);
@@ -572,6 +1205,8 @@
           </div>
         </section>
 
+        ${renderMacroCard(todayData)}
+
         <!-- Mindful Meals Tracker -->
         <section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
           <div class="flex items-center justify-between">
@@ -587,16 +1222,8 @@
           <div class="h-2.5 w-full bg-cream rounded-full overflow-hidden border border-sage/60">
             <div class="bar-fill h-full rounded-full bg-peach" style="width: ${mealsPct}%"></div>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            ${todayData.meals.map((meal, idx) => `
-              <button data-meal-idx="${idx}" class="meal-btn tap-spring flex items-center justify-between p-3 rounded-2xl border text-left ${meal.logged ? 'bg-sage/60 border-tealcourt text-charcoal' : 'bg-cream border-sage text-charcoal/80'}">
-                <div class="flex items-center gap-2">
-                  <span class="text-lg">${meal.emoji}</span>
-                  <span class="text-xs font-bold">${meal.label}</span>
-                </div>
-                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${meal.logged ? 'bg-tealcourt text-white' : 'bg-white border border-sage text-transparent'}">✓</span>
-              </button>
-            `).join('')}
+          <div class="space-y-2.5">
+            ${todayData.meals.map((meal, idx) => renderMealCard(meal, idx, todayData)).join('')}
           </div>
         </section>
 
@@ -669,8 +1296,35 @@
           todayData.meals[idx].logged = !todayData.meals[idx].logged;
           saveState();
           if (todayData.meals[idx].logged) {
-            triggerCelebration(`${todayData.meals[idx].label} logged! 🍽️`);
+            if (getMacroStatus(todayData).overall === 'high') {
+              celebrationUntil = 0;
+            } else {
+              triggerCelebration(`${todayData.meals[idx].label} logged! 🍽️`);
+            }
           }
+          render();
+        });
+      });
+
+      document.querySelectorAll('.meal-open-btn').forEach(btn => {
+        btn.addEventListener('click', () => openFoodModal(btn.dataset.mealOpen));
+      });
+
+      const quickLogBtn = document.getElementById('quickLogFoodBtn');
+      if (quickLogBtn) quickLogBtn.addEventListener('click', () => openFoodModal(suggestMeal()));
+
+      document.querySelectorAll('.remove-food-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const todayData = getTodayData();
+          const mealId = btn.dataset.removeMeal;
+          const list = todayData.mealLogs[mealId] || [];
+          todayData.mealLogs[mealId] = list.filter(l => l.id !== btn.dataset.removeId);
+          if (todayData.mealLogs[mealId].length === 0) {
+            const meal = todayData.meals.find(m => m.id === mealId);
+            if (meal) meal.logged = false;
+          }
+          saveState();
+          showToast('Food removed');
           render();
         });
       });
@@ -973,6 +1627,8 @@
       showToast('Daily goals updated!');
       render();
     });
+
+    bindFoodModalEvents();
 
     // Initial render
     window.addEventListener('load', () => {
