@@ -1,30 +1,983 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#FBF6EE" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Daily Glow" />
-    <meta name="description" content="Mom's Daily Glow — a warm daily companion for mindful eating, water, goals, and shows." />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="preload" as="image" href="./avatars/avatar-sad.webp" />
-    <link rel="preload" as="image" href="./avatars/avatar-serve.webp" />
-    <link rel="preload" as="image" href="./avatars/avatar-neutral.webp" />
-    <link rel="preload" as="image" href="./avatars/avatar-happy.webp" />
-    <title>Mom's Daily Glow</title>
-    <script type="module" crossorigin src="./assets/index-BmuwhLlp.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BSbsvdar.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mom's Daily Glow</title>
+
+  <!-- iPhone PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Daily Glow" />
+  <meta name="theme-color" content="#FDFBF7" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FDFBF7',
+            sage: '#E6F4F1',
+            tealcourt: '#2A9D8F',
+            tealdark: '#1F7A6F',
+            ball: '#D4E157',
+            ballbright: '#F4E04D',
+            peach: '#F4A261',
+            charcoal: '#264653',
+            softred: '#E76F51',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Rounded"', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      background: linear-gradient(135deg, #E8F3F1 0%, #FDFBF7 50%, #FBF2E6 100%);
+      color: #264653;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: #FDFBF7;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(38, 70, 83, 0.12);
+    }
+
+    @media (min-width: 460px) {
+      .app-shell {
+        margin: 16px 0;
+        min-height: calc(100vh - 32px);
+        border-radius: 40px;
+        border: 6px solid #FFFFFF;
+        overflow: hidden;
+      }
+    }
+
+    .pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .tap-spring {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tap-spring:active {
+      transform: scale(0.95);
+    }
+
+    .bar-fill {
+      transition: width 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(8px) scale(0.7); opacity: 0; }
+      30% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+      100% { transform: translateY(-28px) scale(0.8); opacity: 0; }
+    }
+
+    .celebrate-pop {
+      animation: floatUp 1.2s ease-out forwards;
+    }
+
+    .court-pattern {
+      background-image:
+        linear-gradient(rgba(42, 157, 143, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(42, 157, 143, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="px-5 pt-5 pb-3 flex items-center justify-between bg-cream/90 backdrop-blur-md sticky top-0 z-20" style="padding-top: max(20px, var(--safe-top));">
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-ball ring-2 ring-tealcourt/30"></span>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-tealcourt">Merry Christmas, Mom 🎄</p>
+        </div>
+        <h1 class="text-xl font-extrabold text-charcoal tracking-tight">Mom's Daily Glow</h1>
+      </div>
+      <div id="headerDateBadge" class="px-3 py-1.5 rounded-full bg-sage text-tealdark text-xs font-bold">
+        Today
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <main id="mainContent" class="flex-1 overflow-y-auto no-scrollbar px-4 pb-28 space-y-4">
+      <!-- Dynamic tab content rendered here -->
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-charcoal text-cream text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 whitespace-nowrap">
+      Logged!
+    </div>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="fixed bottom-0 w-full max-w-[430px] bg-white/95 backdrop-blur-lg border-t border-sage px-3 pt-2 z-30" style="padding-bottom: max(12px, var(--safe-bottom)); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+      <div class="grid grid-cols-3 gap-2">
+        <button data-tab="today" class="nav-btn tap-spring flex flex-col items-center justify-center py-2 rounded-2xl text-tealcourt bg-sage/70 font-bold text-xs gap-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M5.5 7.5c2.5 1.5 4.5 3.5 4.5 4.5s-2 3-4.5 4.5M18.5 7.5c-2.5 1.5-4.5 3.5-4.5 4.5s2 3 4.5 4.5"></path>
+          </svg>
+          <span>Today</span>
+        </button>
+        <button data-tab="weekly" class="nav-btn tap-spring flex flex-col items-center justify-center py-2 rounded-2xl text-charcoal/50 font-semibold text-xs gap-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 16v-4m5 4V8m5 8v-6"></path>
+          </svg>
+          <span>Weekly</span>
+        </button>
+        <button data-tab="netflix" class="nav-btn tap-spring flex flex-col items-center justify-center py-2 rounded-2xl text-charcoal/50 font-semibold text-xs gap-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9l5 3-5 3V9z"></path>
+          </svg>
+          <span>Netflix</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Add Show Modal -->
+    <div id="addShowModal" class="hidden fixed inset-0 bg-charcoal/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-w-[390px] bg-white rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-charcoal">Add Netflix Show</h3>
+          <button id="closeShowModal" class="w-8 h-8 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs font-bold text-charcoal/70 block mb-1">Show Title</label>
+            <input id="showTitleInput" type="text" placeholder="e.g., The Crown" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold text-charcoal/70 block mb-1">Season</label>
+              <input id="showSeasonInput" type="number" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-charcoal/70 block mb-1">Total Episodes</label>
+              <input id="showTotalInput" type="number" min="1" value="8" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-charcoal/70 block mb-1">Status</label>
+            <select id="showStatusInput" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt">
+              <option value="watching">Currently Watching</option>
+              <option value="watchlist">Watchlist</option>
+            </select>
+          </div>
+        </div>
+        <button id="saveShowBtn" class="w-full py-3 rounded-2xl bg-tealcourt text-white font-bold text-sm shadow-md tap-spring">
+          Save Show
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom Goal Modal -->
+    <div id="addGoalModal" class="hidden fixed inset-0 bg-charcoal/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-w-[390px] bg-white rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-charcoal">Edit Daily Goals</h3>
+          <button id="closeGoalModal" class="w-8 h-8 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
+        </div>
+        <p class="text-xs text-charcoal/70">Customize your 3 daily self-improvement goals for your 15-tap Daily Glow bar.</p>
+        <div class="space-y-2.5">
+          <input id="goalInput0" type="text" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          <input id="goalInput1" type="text" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          <input id="goalInput2" type="text" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+        </div>
+        <button id="saveGoalsBtn" class="w-full py-3 rounded-2xl bg-tealcourt text-white font-bold text-sm shadow-md tap-spring">
+          Update Goals
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STORAGE & STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'moms_daily_glow_v1';
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDayLabel(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toLocaleDateString(undefined, { weekday: 'short' });
+    }
+
+    const DEFAULT_MEALS = [
+      { id: 'breakfast', label: 'Breakfast', emoji: '🥣', note: '', logged: false },
+      { id: 'lunch', label: 'Lunch', emoji: '🥗', note: '', logged: false },
+      { id: 'dinner', label: 'Dinner', emoji: '🍲', note: '', logged: false },
+      { id: 'snacks', label: 'Snacks', emoji: '🍎', note: '', logged: false },
+    ];
+
+    const DEFAULT_GOALS = [
+      { id: 'g1', label: '15m Stretch / Walk', done: false },
+      { id: 'g2', label: '10m Mindful Breath', done: false },
+      { id: 'g3', label: 'Read 10 Pages', done: false },
+    ];
+
+    const DEFAULT_SHOWS = [
+      { id: 's1', title: 'The Great British Baking Show', season: 15, watched: 6, total: 10, status: 'watching' },
+      { id: 's2', title: 'Virgin River', season: 6, watched: 3, total: 10, status: 'watching' },
+      { id: 's3', title: 'Break Point', season: 2, watched: 6, total: 6, status: 'completed' },
+      { id: 's4', title: 'Emily in Paris', season: 4, watched: 0, total: 10, status: 'watchlist' },
+    ];
+
+    function createEmptyDay() {
+      return {
+        meals: JSON.parse(JSON.stringify(DEFAULT_MEALS)),
+        water: 0, // out of 8
+        goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.days) parsed.days = {};
+          if (!parsed.shows) parsed.shows = DEFAULT_SHOWS;
+          const today = getTodayKey();
+          if (!parsed.days[today]) {
+            parsed.days[today] = createEmptyDay();
+          }
+          return parsed;
+        }
+      } catch (e) {
+        console.warn('Could not load state', e);
+      }
+
+      // Fresh seed with a couple sample history days for Weekly Rhythm warmth
+      const today = getTodayKey();
+      const days = {};
+      const makeDateKey = (offset) => {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      days[makeDateKey(-3)] = { meals: DEFAULT_MEALS.map((m, i) => ({ ...m, logged: i < 4 })), water: 7, goals: DEFAULT_GOALS.map((g, i) => ({ ...g, done: i < 3 })) }; // 14/15
+      days[makeDateKey(-2)] = { meals: DEFAULT_MEALS.map((m, i) => ({ ...m, logged: i < 3 })), water: 6, goals: DEFAULT_GOALS.map((g, i) => ({ ...g, done: i < 2 })) }; // 11/15
+      days[makeDateKey(-1)] = { meals: DEFAULT_MEALS.map((m, i) => ({ ...m, logged: i < 4 })), water: 8, goals: DEFAULT_GOALS.map((g, i) => ({ ...g, done: i < 3 })) }; // 15/15
+      days[today] = createEmptyDay();
+
+      return {
+        days,
+        shows: DEFAULT_SHOWS,
+      };
+    }
+
+    let state = loadState();
+    let activeTab = 'today';
+    let netflixFilter = 'watching';
+    let celebrationUntil = 0; // timestamp ms
+    let toastTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+    }
+
+    function getTodayData() {
+      const key = getTodayKey();
+      if (!state.days[key]) {
+        state.days[key] = createEmptyDay();
+      }
+      return state.days[key];
+    }
+
+    function getDayStats(dayData) {
+      const mealsDone = (dayData.meals || []).filter(m => m.logged).length;
+      const waterDone = Math.min(8, Math.max(0, dayData.water || 0));
+      const goalsDone = (dayData.goals || []).filter(g => g.done).length;
+      const totalDone = mealsDone + waterDone + goalsDone;
+      const totalMax = 15;
+      const pct = Math.round((totalDone / totalMax) * 100);
+      return { mealsDone, waterDone, goalsDone, totalDone, totalMax, pct, tapsLeft: totalMax - totalDone };
+    }
+
+    function triggerCelebration(msg = 'Nice point! ✨') {
+      celebrationUntil = Date.now() + 3000;
+      showToast(msg);
+      updateAvatarStatusUI();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    function getAvatarState() {
+      if (Date.now() < celebrationUntil) return 'happy';
+      const { pct } = getDayStats(getTodayData());
+      if (pct === 0) return 'sad';
+      if (pct < 40) return 'serve';
+      if (pct < 80) return 'neutral';
+      return 'happy';
+    }
+
+    function getAvatarMeta(mode) {
+      switch (mode) {
+        case 'sad':
+          return {
+            badge: 'Warming Up',
+            badgeClass: 'bg-peach/20 text-[#B85D1E]',
+            nudge: 'Ready for your first tap? You’ve got this! 💛',
+          };
+        case 'serve':
+          return {
+            badge: 'Idle Serve',
+            badgeClass: 'bg-ball/35 text-charcoal',
+            nudge: 'Great start! Keep tossing those wins! 🎾',
+          };
+        case 'neutral':
+          return {
+            badge: 'Steady Rally',
+            badgeClass: 'bg-sage text-tealdark',
+            nudge: 'Awesome rhythm, Mom! Almost at 80%! 💪',
+          };
+        case 'happy':
+          return {
+            badge: 'Cheering! ⭐',
+            badgeClass: 'bg-ballbright text-charcoal',
+            nudge: 'Woohoo! Glowing on the court today! 🏆',
+          };
+      }
+    }
+
+    // =========================================================================
+    // 24FPS ANIMATED WEBP TENNIS AVATAR RENDERER
+    // =========================================================================
+    const AVATAR_SRCS = {
+      sad: './avatars/avatar-sad.webp',
+      serve: './avatars/avatar-serve.webp',
+      neutral: './avatars/avatar-neutral.webp',
+      happy: './avatars/avatar-happy.webp',
+    };
+    const AVATAR_MODES = ['sad', 'serve', 'neutral', 'happy'];
+
+    // Preload all 4 transparent 24fps WebPs on mount so state switches are instant
+    AVATAR_MODES.forEach(m => {
+      const img = new Image();
+      img.src = AVATAR_SRCS[m];
+    });
+
+    let celebrationTimerId = null;
+
+    function syncAvatarSprite(mode) {
+      const stage = document.getElementById('avatarStage');
+      if (!stage) return;
+      AVATAR_MODES.forEach(m => {
+        const el = stage.querySelector(`[data-avatar-mode="${m}"]`);
+        if (!el) return;
+        if (m === mode) {
+          el.classList.remove('opacity-0', 'scale-95');
+          el.classList.add('opacity-100', 'scale-100');
+        } else {
+          el.classList.remove('opacity-100', 'scale-100');
+          el.classList.add('opacity-0', 'scale-95');
+        }
+      });
+    }
+
+    function startAvatarLoop() {
+      syncAvatarSprite(getAvatarState());
+      if (celebrationTimerId) clearInterval(celebrationTimerId);
+      celebrationTimerId = setInterval(() => {
+        if (celebrationUntil > 0 && Date.now() >= celebrationUntil) {
+          celebrationUntil = 0;
+          updateAvatarStatusUI();
+        }
+      }, 150);
+    }
+
+    function updateAvatarStatusUI() {
+      const mode = getAvatarState();
+      const meta = getAvatarMeta(mode);
+      syncAvatarSprite(mode);
+      const badge = document.getElementById('avatarStateBadge');
+      const nudge = document.getElementById('avatarNudgeText');
+      if (badge) {
+        badge.textContent = meta.badge;
+        badge.className = `px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide ${meta.badgeClass}`;
+      }
+      if (nudge) {
+        nudge.textContent = meta.nudge;
+      }
+    }
+
+    // =========================================================================
+    // RENDERING VIEWS
+    // =========================================================================
+    function render() {
+      const main = document.getElementById('mainContent');
+      const dateBadge = document.getElementById('headerDateBadge');
+      dateBadge.textContent = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+      // Update bottom nav active state
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === activeTab;
+        if (isCurrent) {
+          btn.className = 'nav-btn tap-spring flex flex-col items-center justify-center py-2 rounded-2xl text-tealcourt bg-sage/80 font-bold text-xs gap-1';
+        } else {
+          btn.className = 'nav-btn tap-spring flex flex-col items-center justify-center py-2 rounded-2xl text-charcoal/50 font-semibold text-xs gap-1';
+        }
+      });
+
+      if (activeTab === 'today') {
+        main.innerHTML = renderTodayView();
+        startAvatarLoop();
+        bindTodayEvents();
+      } else if (activeTab === 'weekly') {
+        main.innerHTML = renderWeeklyView();
+      } else if (activeTab === 'netflix') {
+        main.innerHTML = renderNetflixView();
+        bindNetflixEvents();
+      }
+    }
+
+    function renderTodayView() {
+      const todayData = getTodayData();
+      const stats = getDayStats(todayData);
+      const mode = getAvatarState();
+      const meta = getAvatarMeta(mode);
+
+      const mealsPct = Math.round((stats.mealsDone / 4) * 100);
+      const waterPct = Math.round((stats.waterDone / 8) * 100);
+      const goalsPct = Math.round((stats.goalsDone / 3) * 100);
+
+      const milestones = [25, 50, 75, 100];
+
+      return `
+        <!-- Court Progress Card -->
+        <section class="relative overflow-hidden rounded-[28px] bg-white border border-sage shadow-sm p-4 court-pattern">
+          <div class="flex items-center justify-between mb-1">
+            <span id="avatarStateBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide ${meta.badgeClass}">
+              ${meta.badge}
+            </span>
+            <span class="text-xs font-extrabold text-tealcourt">
+              ${stats.totalDone} / ${stats.totalMax} taps
+            </span>
+          </div>
+
+          <div class="flex flex-col items-center py-1">
+            <div id="avatarStage" class="w-44 h-44 rounded-3xl bg-gradient-to-b from-sage/70 to-cream flex items-center justify-center border border-tealcourt/15 shadow-inner relative overflow-hidden">
+              ${AVATAR_MODES.map(m => `
+                <img
+                  data-avatar-mode="${m}"
+                  src="${AVATAR_SRCS[m]}"
+                  alt="Mom tennis avatar (${m})"
+                  class="absolute inset-0 w-full h-full object-contain p-1.5 transition-all duration-200 pointer-events-none ${m === mode ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}"
+                />
+              `).join('')}
+            </div>
+            <p id="avatarNudgeText" class="mt-2.5 text-sm font-bold text-charcoal text-center">
+              ${meta.nudge}
+            </p>
+          </div>
+
+          <!-- Daily Glow 15-Action Progress Bar with Star Milestones -->
+          <div class="mt-3 bg-cream/90 rounded-2xl p-3.5 border border-sage">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-charcoal/80">Daily Glow Progress</span>
+              <span class="text-sm font-black text-tealcourt">${stats.pct}%</span>
+            </div>
+
+            <div class="relative pt-2 pb-4">
+              <div class="h-4 w-full bg-sage rounded-full overflow-hidden">
+                <div class="bar-fill h-full rounded-full bg-gradient-to-r from-tealcourt via-ball to-ballbright" style="width: ${stats.pct}%"></div>
+              </div>
+              <!-- Milestone Stars -->
+              ${milestones.map(ms => {
+                const reached = stats.pct >= ms;
+                return `
+                  <div class="absolute top-0.5 flex flex-col items-center -translate-x-1/2" style="left: ${ms}%;">
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs shadow-sm transition-all duration-300 ${reached ? 'bg-ballbright text-charcoal scale-110 ring-2 ring-white' : 'bg-white text-charcoal/25 border border-sage'}">
+                      ★
+                    </div>
+                    <span class="text-[9px] font-bold mt-0.5 ${reached ? 'text-tealdark' : 'text-charcoal/40'}">${ms}%</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <p class="text-center text-xs font-bold ${stats.tapsLeft === 0 ? 'text-tealcourt' : 'text-charcoal/70'}">
+              ${stats.tapsLeft === 0
+                ? 'Game, Set, Match! All 15 daily glows completed! 🏆'
+                : `${stats.tapsLeft} ${stats.tapsLeft === 1 ? 'tap' : 'taps'} left to fill today's bar!`}
+            </p>
+          </div>
+        </section>
+
+        <!-- Mindful Meals Tracker -->
+        <section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-peach/20 flex items-center justify-center text-base">🥗</span>
+              <div>
+                <h2 class="text-sm font-extrabold text-charcoal">Mindful Meals</h2>
+                <p class="text-[11px] font-medium text-charcoal/55">${stats.mealsDone} of 4 logged</p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-peach">${mealsPct}%</span>
+          </div>
+          <div class="h-2.5 w-full bg-cream rounded-full overflow-hidden border border-sage/60">
+            <div class="bar-fill h-full rounded-full bg-peach" style="width: ${mealsPct}%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${todayData.meals.map((meal, idx) => `
+              <button data-meal-idx="${idx}" class="meal-btn tap-spring flex items-center justify-between p-3 rounded-2xl border text-left ${meal.logged ? 'bg-sage/60 border-tealcourt text-charcoal' : 'bg-cream border-sage text-charcoal/80'}">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">${meal.emoji}</span>
+                  <span class="text-xs font-bold">${meal.label}</span>
+                </div>
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${meal.logged ? 'bg-tealcourt text-white' : 'bg-white border border-sage text-transparent'}">✓</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Hydration Tracker (8 Glasses) -->
+        <section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-tealcourt/15 flex items-center justify-center text-base">💧</span>
+              <div>
+                <h2 class="text-sm font-extrabold text-charcoal">Hydration</h2>
+                <p class="text-[11px] font-medium text-charcoal/55">${stats.waterDone} of 8 glasses (${stats.waterDone * 250}ml)</p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-tealcourt">${waterPct}%</span>
+          </div>
+          <div class="h-2.5 w-full bg-cream rounded-full overflow-hidden border border-sage/60">
+            <div class="bar-fill h-full rounded-full bg-tealcourt" style="width: ${waterPct}%"></div>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            ${Array.from({ length: 8 }).map((_, i) => {
+              const filled = i < stats.waterDone;
+              return `
+                <button data-water-idx="${i}" class="water-btn tap-spring py-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 ${filled ? 'bg-tealcourt/15 border-tealcourt text-tealdark' : 'bg-cream border-sage text-charcoal/35'}">
+                  <span class="text-lg">${filled ? '💧' : '🥛'}</span>
+                  <span class="text-[10px] font-bold">#${i + 1}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Daily Self-Improvement Goals -->
+        <section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-ball/35 flex items-center justify-center text-base">✨</span>
+              <div>
+                <h2 class="text-sm font-extrabold text-charcoal">Daily Goals</h2>
+                <p class="text-[11px] font-medium text-charcoal/55">${stats.goalsDone} of 3 completed</p>
+              </div>
+            </div>
+            <button id="openGoalModalBtn" class="px-2.5 py-1 rounded-full bg-sage text-tealdark text-[11px] font-bold tap-spring">Edit</button>
+          </div>
+          <div class="h-2.5 w-full bg-cream rounded-full overflow-hidden border border-sage/60">
+            <div class="bar-fill h-full rounded-full bg-ball" style="width: ${goalsPct}%"></div>
+          </div>
+          <div class="space-y-2">
+            ${todayData.goals.map((g, idx) => `
+              <button data-goal-idx="${idx}" class="goal-btn tap-spring w-full flex items-center justify-between p-3 rounded-2xl border text-left ${g.done ? 'bg-ball/20 border-ball text-charcoal' : 'bg-cream border-sage text-charcoal'}">
+                <span class="text-xs font-bold ${g.done ? 'line-through opacity-70' : ''}">${g.label}</span>
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${g.done ? 'bg-tealcourt text-white' : 'bg-white border border-sage text-transparent'}">✓</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <div class="pt-1 pb-2 text-center">
+          <button id="resetTodayBtn" class="text-[11px] font-semibold text-charcoal/40 hover:text-softred tap-spring px-3 py-1.5 rounded-full">
+            Reset today's taps
+          </button>
+        </div>
+      `;
+    }
+
+    function bindTodayEvents() {
+      document.querySelectorAll('.meal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.mealIdx);
+          const todayData = getTodayData();
+          todayData.meals[idx].logged = !todayData.meals[idx].logged;
+          saveState();
+          if (todayData.meals[idx].logged) {
+            triggerCelebration(`${todayData.meals[idx].label} logged! 🍽️`);
+          }
+          render();
+        });
+      });
+
+      document.querySelectorAll('.water-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.waterIdx);
+          const todayData = getTodayData();
+          const newVal = (idx + 1 === todayData.water) ? idx : idx + 1;
+          const increased = newVal > todayData.water;
+          todayData.water = newVal;
+          saveState();
+          if (increased) {
+            triggerCelebration(`Hydrated! (${todayData.water}/8) 💧`);
+          }
+          render();
+        });
+      });
+
+      document.querySelectorAll('.goal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.goalIdx);
+          const todayData = getTodayData();
+          todayData.goals[idx].done = !todayData.goals[idx].done;
+          saveState();
+          if (todayData.goals[idx].done) {
+            triggerCelebration(`Goal complete! ✨`);
+          }
+          render();
+        });
+      });
+
+      const editGoalsBtn = document.getElementById('openGoalModalBtn');
+      if (editGoalsBtn) {
+        editGoalsBtn.addEventListener('click', () => {
+          const todayData = getTodayData();
+          document.getElementById('goalInput0').value = todayData.goals[0].label;
+          document.getElementById('goalInput1').value = todayData.goals[1].label;
+          document.getElementById('goalInput2').value = todayData.goals[2].label;
+          document.getElementById('addGoalModal').classList.remove('hidden');
+        });
+      }
+
+      const resetBtn = document.getElementById('resetTodayBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.days[getTodayKey()] = createEmptyDay();
+          celebrationUntil = 0;
+          saveState();
+          showToast('Today reset to 0%');
+          render();
+        });
+      }
+    }
+
+    function renderWeeklyView() {
+      const daysList = [];
+      let totalWeeklyTaps = 0;
+      let streak = 0;
+
+      for (let i = -6; i <= 0; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = d.toLocaleDateString(undefined, { weekday: 'short' });
+        const stats = state.days[key] ? getDayStats(state.days[key]) : { totalDone: 0, pct: 0 };
+        totalWeeklyTaps += stats.totalDone;
+        daysList.push({ label, key, ...stats, isToday: i === 0 });
+      }
+
+      // Compute active streak from today backwards
+      for (let i = daysList.length - 1; i >= 0; i--) {
+        if (daysList[i].totalDone > 0) streak++;
+        else if (i < daysList.length - 1) break;
+      }
+
+      const avgPct = Math.round(daysList.reduce((acc, d) => acc + d.pct, 0) / 7);
+
+      return `
+        <section class="rounded-[28px] bg-white border border-sage shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-charcoal">Weekly Rhythm</h2>
+              <p class="text-xs font-medium text-charcoal/60">Last 7 days on the court</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-ball/35 text-charcoal text-xs font-extrabold">
+              ${streak}d Streak 🔥
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-sage/60 p-3.5 text-center">
+              <p class="text-2xl font-black text-tealcourt">${totalWeeklyTaps}</p>
+              <p class="text-[11px] font-bold text-charcoal/70">Weekly Taps</p>
+            </div>
+            <div class="rounded-2xl bg-cream border border-sage p-3.5 text-center">
+              <p class="text-2xl font-black text-peach">${avgPct}%</p>
+              <p class="text-[11px] font-bold text-charcoal/70">Daily Average</p>
+            </div>
+          </div>
+
+          <!-- 7-Day Bar Chart -->
+          <div class="pt-3">
+            <div class="grid grid-cols-7 gap-2 items-end h-44 px-1">
+              ${daysList.map(d => `
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <span class="text-[10px] font-bold ${d.pct >= 80 ? 'text-tealcourt' : 'text-charcoal/40'}">
+                    ${d.pct >= 80 ? '★' : d.pct > 0 ? `${d.pct}%` : ''}
+                  </span>
+                  <div class="w-full max-w-[32px] h-28 bg-cream rounded-full overflow-hidden flex items-end border border-sage">
+                    <div class="bar-fill w-full rounded-full ${d.pct >= 80 ? 'bg-gradient-to-t from-tealcourt to-ballbright' : d.pct > 0 ? 'bg-tealcourt/70' : 'bg-transparent'}" style="height: ${Math.max(d.pct, d.totalDone > 0 ? 10 : 0)}%;"></div>
+                  </div>
+                  <span class="text-[11px] font-bold ${d.isToday ? 'text-tealcourt' : 'text-charcoal/60'}">${d.label}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Install on iPhone Guide -->
+        <section class="rounded-[24px] bg-gradient-to-br from-sage to-white border border-tealcourt/20 p-4 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">📱</span>
+            <h3 class="text-sm font-extrabold text-charcoal">Add to iPhone Home Screen</h3>
+          </div>
+          <p class="text-xs text-charcoal/75 leading-relaxed">
+            Open this page in <strong>Safari</strong>, tap the <strong>Share</strong> icon, then choose <strong>Add to Home Screen</strong>. It will open full-screen like a real app and remember all your progress offline!
+          </p>
+        </section>
+      `;
+    }
+
+    function renderNetflixView() {
+      const filtered = state.shows.filter(s => s.status === netflixFilter);
+
+      return `
+        <section class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 class="text-lg font-extrabold text-charcoal">Netflix Tracker</h2>
+              <p class="text-xs font-medium text-charcoal/60">Log an episode to make Mom cheer! ⭐</p>
+            </div>
+            <button id="openShowModalBtn" class="px-3.5 py-2 rounded-2xl bg-tealcourt text-white text-xs font-bold shadow-sm tap-spring">
+              + Add Show
+            </button>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex gap-2">
+            ${[
+              { id: 'watching', label: 'Watching' },
+              { id: 'completed', label: 'Completed' },
+              { id: 'watchlist', label: 'Watchlist' },
+            ].map(f => `
+              <button data-filter="${f.id}" class="filter-pill tap-spring px-3.5 py-1.5 rounded-full text-xs font-bold ${netflixFilter === f.id ? 'bg-charcoal text-cream' : 'bg-white border border-sage text-charcoal/70'}">
+                ${f.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Show Cards -->
+          <div class="space-y-3">
+            ${filtered.length === 0 ? `
+              <div class="rounded-[24px] bg-white border border-sage p-8 text-center">
+                <p class="text-2xl mb-1">🍿</p>
+                <p class="text-sm font-bold text-charcoal">No shows here yet</p>
+                <p class="text-xs text-charcoal/55 mt-0.5">Tap "+ Add Show" to build your cozy list.</p>
+              </div>
+            ` : filtered.map(show => {
+              const pct = show.total > 0 ? Math.round((show.watched / show.total) * 100) : 0;
+              return `
+                <article class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-extrabold text-charcoal leading-tight">${show.title}</h3>
+                      <p class="text-[11px] font-semibold text-charcoal/55 mt-0.5">Season ${show.season} • ${show.watched} / ${show.total} episodes</p>
+                    </div>
+                    <button data-del-show="${show.id}" class="del-show-btn text-charcoal/30 hover:text-softred text-xs font-bold px-2 py-1 tap-spring" title="Remove">✕</button>
+                  </div>
+
+                  <div class="h-2.5 w-full bg-cream rounded-full overflow-hidden border border-sage/60">
+                    <div class="bar-fill h-full rounded-full ${show.status === 'completed' ? 'bg-ball' : 'bg-peach'}" style="width: ${pct}%"></div>
+                  </div>
+
+                  <div class="flex items-center justify-between pt-0.5">
+                    <span class="text-xs font-extrabold ${show.status === 'completed' ? 'text-tealcourt' : 'text-peach'}">${pct}% done</span>
+                    ${show.status !== 'completed' ? `
+                      <button data-inc-show="${show.id}" class="inc-show-btn tap-spring px-4 py-2 rounded-2xl bg-charcoal text-cream text-xs font-bold shadow-sm">
+                        +1 Episode 🍿
+                      </button>
+                    ` : `
+                      <span class="px-3 py-1 rounded-full bg-ball/35 text-charcoal text-[11px] font-extrabold">Finished ★</span>
+                    `}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function bindNetflixEvents() {
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          netflixFilter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      const openBtn = document.getElementById('openShowModalBtn');
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          document.getElementById('addShowModal').classList.remove('hidden');
+        });
+      }
+
+      document.querySelectorAll('.inc-show-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.incShow;
+          const show = state.shows.find(s => s.id === id);
+          if (!show) return;
+          show.watched = Math.min(show.total, show.watched + 1);
+          if (show.watched >= show.total) {
+            show.status = 'completed';
+            triggerCelebration(`Finished ${show.title}! 🎉`);
+          } else {
+            show.status = 'watching';
+            triggerCelebration(`Logged ep ${show.watched} of ${show.title}! 🍿`);
+          }
+          saveState();
+          render();
+        });
+      });
+
+      document.querySelectorAll('.del-show-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delShow;
+          state.shows = state.shows.filter(s => s.id !== id);
+          saveState();
+          showToast('Show removed');
+          render();
+        });
+      });
+    }
+
+    // =========================================================================
+    // GLOBAL NAVIGATION & MODALS
+    // =========================================================================
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    // Show Modal
+    document.getElementById('closeShowModal').addEventListener('click', () => {
+      document.getElementById('addShowModal').classList.add('hidden');
+    });
+    document.getElementById('saveShowBtn').addEventListener('click', () => {
+      const title = document.getElementById('showTitleInput').value.trim();
+      const season = Math.max(1, Number(document.getElementById('showSeasonInput').value) || 1);
+      const total = Math.max(1, Number(document.getElementById('showTotalInput').value) || 8);
+      const status = document.getElementById('showStatusInput').value;
+      if (!title) {
+        showToast('Please enter a show title');
+        return;
+      }
+      state.shows.unshift({
+        id: 's' + Date.now(),
+        title,
+        season,
+        watched: 0,
+        total,
+        status,
+      });
+      saveState();
+      document.getElementById('showTitleInput').value = '';
+      document.getElementById('addShowModal').classList.add('hidden');
+      netflixFilter = status;
+      showToast(`Added ${title}!`);
+      render();
+    });
+
+    // Goals Modal
+    document.getElementById('closeGoalModal').addEventListener('click', () => {
+      document.getElementById('addGoalModal').classList.add('hidden');
+    });
+    document.getElementById('saveGoalsBtn').addEventListener('click', () => {
+      const todayData = getTodayData();
+      const g0 = document.getElementById('goalInput0').value.trim();
+      const g1 = document.getElementById('goalInput1').value.trim();
+      const g2 = document.getElementById('goalInput2').value.trim();
+      if (g0) todayData.goals[0].label = g0;
+      if (g1) todayData.goals[1].label = g1;
+      if (g2) todayData.goals[2].label = g2;
+      saveState();
+      document.getElementById('addGoalModal').classList.add('hidden');
+      showToast('Daily goals updated!');
+      render();
+    });
+
+    // Initial render
+    window.addEventListener('load', () => {
+      render();
+    });
+  </script>
+</body>
 </html>
