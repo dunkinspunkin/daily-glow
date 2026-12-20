@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Mom's Daily Glow</title>
+  <title>Mama's Diary</title>
 
   <!-- iPhone PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Daily Glow" />
+  <meta name="apple-mobile-web-app-title" content="Mama's Diary" />
   <meta name="theme-color" content="#FDFBF7" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -134,9 +134,9 @@
       <div>
         <div class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-ball ring-2 ring-tealcourt/30"></span>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-tealcourt">Merry Christmas, Mom 🎄</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-tealcourt">Merry Christmas, Mama 🎄</p>
         </div>
-        <h1 class="text-xl font-extrabold text-charcoal tracking-tight">Mom's Daily Glow</h1>
+        <h1 class="text-xl font-extrabold text-charcoal tracking-tight">Mama's Diary</h1>
       </div>
       <div id="headerDateBadge" class="px-3 py-1.5 rounded-full bg-sage text-tealdark text-xs font-bold">
         Today
@@ -167,7 +167,7 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 16v-4m5 4V8m5 8v-6"></path>
           </svg>
-          <span>Weekly</span>
+          <span>Summary</span>
         </button>
         <button data-tab="netflix" class="nav-btn tap-spring flex flex-col items-center justify-center py-2 rounded-2xl text-charcoal/50 font-semibold text-xs gap-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -222,7 +222,7 @@
           <h3 class="text-lg font-extrabold text-charcoal">Edit Daily Goals</h3>
           <button id="closeGoalModal" class="w-8 h-8 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
         </div>
-        <p class="text-xs text-charcoal/70">Customize your 3 daily self-improvement goals for your 15-tap Daily Glow bar.</p>
+        <p class="text-xs text-charcoal/70">Customize your 3 daily self-improvement goals for your 15 daily goals bar.</p>
         <div class="space-y-2.5">
           <input id="goalInput0" type="text" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
           <input id="goalInput1" type="text" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
@@ -249,8 +249,13 @@
         </div>
         <div>
           <label class="text-xs font-bold text-charcoal/70 block mb-1">What did you eat?</label>
-          <input id="foodTextInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="e.g., 2 eggs and toast" class="w-full px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          <div class="flex gap-2">
+            <input id="foodTextInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="e.g., 2 eggs + toast with butter" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+            <button id="addIngredientBtn" type="button" class="tap-spring shrink-0 px-3.5 py-2.5 rounded-2xl bg-sage border border-tealcourt/30 text-tealdark text-xs font-extrabold">+ Add</button>
+          </div>
+          <p class="mt-1 text-[10px] font-semibold text-charcoal/50">Combine foods by typing them together (e.g., "chocolate chip cookie and milk") or tap + Add to stack them one by one.</p>
         </div>
+        <div id="ingredientTray" class="hidden rounded-2xl bg-sage/40 border border-tealcourt/20 p-2.5 space-y-1.5"></div>
         <div class="flex flex-wrap gap-1.5" id="quickFoodChips">
           <button data-quick-food="2 Boiled Eggs" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">2 Boiled Eggs</button>
           <button data-quick-food="Oatmeal + Banana" class="quick-food-chip tap-spring px-2.5 py-1.5 rounded-full bg-sage/80 border border-tealcourt/20 text-tealdark text-[11px] font-bold">Oatmeal + Banana</button>
@@ -337,17 +342,9 @@
         console.warn('Could not load state', e);
       }
 
-      // Fresh seed with a couple sample history days for Weekly Rhythm warmth
-      const today = getTodayKey();
       const days = {};
-      const makeDateKey = (offset) => {
-        const d = new Date();
-        d.setDate(d.getDate() + offset);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      };
-      days[makeDateKey(-3)] = { meals: DEFAULT_MEALS.map((m, i) => ({ ...m, logged: i < 4 })), water: 7, goals: DEFAULT_GOALS.map((g, i) => ({ ...g, done: i < 3 })) }; // 14/15
-      days[makeDateKey(-2)] = { meals: DEFAULT_MEALS.map((m, i) => ({ ...m, logged: i < 3 })), water: 6, goals: DEFAULT_GOALS.map((g, i) => ({ ...g, done: i < 2 })) }; // 11/15
-      days[makeDateKey(-1)] = { meals: DEFAULT_MEALS.map((m, i) => ({ ...m, logged: i < 4 })), water: 8, goals: DEFAULT_GOALS.map((g, i) => ({ ...g, done: i < 3 })) }; // 15/15
+      const today = getTodayKey();
+      // Fresh start: no sample history — summaries only show days Mama really logged.
       days[today] = createEmptyDay();
 
       return {
@@ -433,7 +430,7 @@
           return {
             badge: 'Warming Up',
             badgeClass: 'bg-peach/20 text-[#B85D1E]',
-            nudge: 'Ready for your first tap? You’ve got this! 💛',
+            nudge: 'Ready to start your day? You’ve got this! 💛',
           };
         case 'serve':
           return {
@@ -445,7 +442,7 @@
           return {
             badge: 'Steady Rally',
             badgeClass: 'bg-sage text-tealdark',
-            nudge: 'Awesome rhythm, Mom! Almost at 80%! 💪',
+            nudge: 'Awesome rhythm, Mama! Almost at 80%! 💪',
           };
         case 'happy':
           return {
@@ -553,9 +550,9 @@
       ['Waffle', 'waffle|waffles', [218, 6, 25, 11, 4, 383]],
       ['Cereal', 'cereal|cornflakes|corn flakes', [110, 2, 24, 0.5, 8, 200], 'bowl|bowls|cup|cups|serving|servings'],
       ['Granola', 'granola|muesli', [200, 5, 32, 6, 12, 30], 'cup|cups|bowl|bowls'],
-      ['White Rice', 'rice|white rice|steamed rice|kanin|plain rice|sinangag', [205, 4.3, 45, 0.4, 0.1, 2], 'cup|cups|bowl|bowls|serving|servings|plate|plates'],
+      ['White Rice', 'rice|white rice|steamed rice|kanin|plain rice', [205, 4.3, 45, 0.4, 0.1, 2], 'cup|cups|bowl|bowls|serving|servings|plate|plates'],
       ['Brown Rice', 'brown rice', [215, 5, 45, 1.8, 0.7, 10], 'cup|cups|bowl|bowls|serving|servings'],
-      ['Garlic Rice', 'garlic rice|garlic fried rice', [250, 4.5, 45, 6, 0.2, 250], 'cup|cups|bowl|bowls|serving|servings'],
+      ['Garlic Rice', 'garlic rice|garlic fried rice|sinangag', [250, 4.5, 45, 6, 0.2, 250], 'cup|cups|bowl|bowls|serving|servings'],
       ['Fried Rice', 'fried rice', [330, 8, 50, 10, 1, 600], 'cup|cups|bowl|bowls|serving|servings|plate|plates'],
       ['Chicken Breast', 'chicken breast|grilled chicken breast|grilled chicken|chicken|boiled chicken|chicken fillet', [165, 31, 0, 3.6, 0, 74], 'piece|pieces|pc|pcs|serving|servings|fillet|fillets'],
       ['Fried Chicken', 'fried chicken|chicken fried', [320, 28, 10, 18, 0, 500], 'piece|pieces|pc|pcs'],
@@ -577,8 +574,9 @@
       ['Longganisa', 'longganisa|longanisa|longsilog', [180, 8, 6, 14, 4, 450], 'piece|pieces|pc|pcs|link|links'],
       ['Corned Beef', 'corned beef', [250, 15, 5, 19, 1, 900], 'can|cans|serving|servings'],
       ['Spam', 'spam|luncheon meat', [180, 7, 2, 16, 1, 790], 'slice|slices'],
-      ['Hotdog', 'hotdog|hot dog|sausage', [150, 5, 2, 13, 1, 500], 'piece|pieces|pc|pcs'],
+      ['Hotdog', 'hotdog|hot dog', [150, 5, 2, 13, 1, 500], 'piece|pieces|pc|pcs'],
       ['Bacon', 'bacon', [45, 3, 0.1, 3.3, 0, 190], 'strip|strips|slice|slices|piece|pieces'],
+      ['Sausage', 'sausage|sausages', [170, 7, 2, 15, 1, 480], 'piece|pieces|pc|pcs|link|links'],
       ['Ham', 'ham', [60, 9, 1, 2, 1, 400], 'slice|slices'],
       ['Burger Patty', 'beef patty|burger patty|ground beef', [250, 20, 0, 18, 0, 75]],
       ['Grilled Salmon', 'grilled salmon|salmon|baked salmon', [350, 34, 0, 22, 0, 100], 'fillet|fillets|piece|pieces|serving|servings'],
@@ -612,7 +610,7 @@
       ['Greek Yogurt', 'greek yogurt|yoghurt|yogurt|greek yoghurt', [130, 17, 8, 4, 6, 60], 'cup|cups|serving|servings|tub|tubs'],
       ['Cottage Cheese', 'cottage cheese', [110, 12, 5, 5, 4, 400], 'cup|cups|serving|servings'],
       ['Cheese', 'cheese|cheddar|cheese slice', [80, 5, 1, 6.5, 0.1, 180], 'slice|slices|piece|pieces'],
-      ['Milk', 'milk|fresh milk|glass of milk', [150, 8, 12, 8, 12, 105], 'cup|cups|glass|glasses'],
+      ['Milk', 'milk|fresh milk|glass of milk|whole milk', [120, 8, 12, 5, 12, 105], 'cup|cups|glass|glasses'],
       ['Protein Shake', 'protein shake|whey|whey protein|protein powder|protein drink', [160, 30, 5, 2, 2, 130], 'scoop|scoops|serving|servings|shake|shakes'],
       ['Peanut Butter', 'peanut butter', [95, 4, 3.5, 8, 1.5, 75], 'tbsp|tablespoon|tablespoons|serving|servings'],
       ['Almonds', 'almonds|almond|nuts|mixed nuts|cashews', [165, 6, 6, 14, 1.2, 0], 'handful|handfuls|serving|servings|oz'],
@@ -629,15 +627,14 @@
       ['Coconut Water', 'coconut water|buko juice|buko', [45, 1.7, 9, 0.5, 6, 250], 'glass|glasses|cup|cups'],
       ['Smoothie', 'smoothie|fruit smoothie|banana smoothie', [220, 5, 45, 2, 35, 60], 'cup|cups|glass|glasses'],
       ['Donut', 'donut|doughnut|donuts', [250, 4, 30, 13, 14, 250], 'piece|pieces|pc|pcs'],
-      ['Cake', 'cake|slice of cake|chocolate cake|birthday cake', [350, 4, 50, 15, 35, 300], 'slice|slices|piece|pieces|pc|pcs'],
+      ['Cake', 'cake|slice of cake|birthday cake', [350, 4, 50, 15, 35, 300], 'slice|slices|piece|pieces|pc|pcs'],
       ['Cupcake', 'cupcake|cupcakes|muffin', [300, 4, 45, 12, 30, 250], 'piece|pieces|pc|pcs'],
       ['Ice Cream', 'ice cream|icecream|halo halo|halo-halo', [270, 5, 31, 14, 28, 105], 'scoop|scoops|cup|cups|serving|servings|bowl|bowls'],
       ['Fries', 'fries|french fries', [365, 4, 48, 17, 0.4, 250], 'serving|servings|order|orders'],
       ['Burger', 'burger|hamburger|cheeseburger', [450, 25, 40, 22, 8, 800], 'piece|pieces|pc|pcs'],
       ['Pizza', 'pizza', [285, 12, 36, 10, 4, 640], 'slice|slices|piece|pieces|pc|pcs'],
       ['Chips', 'chips|potato chips|tortilla chips|piattos', [270, 3, 27, 17, 1, 300], 'bag|bags|serving|servings|pack|packs'],
-      ['Chocolate', 'chocolate|chocolate bar|candy', [220, 3, 25, 13, 23, 35], 'bar|bars|piece|pieces'],
-      ['Cookie', 'cookie|cookies|biscuit|biscuits', [80, 1, 11, 3.5, 6, 60], 'piece|pieces|pc|pcs'],
+      ['Cookie', 'cookie|cookies|biscuit|biscuits', [160, 2, 22, 7.5, 12, 110], 'piece|pieces|pc|pcs'],
       ['Instant Noodles', 'instant noodles|noodles|ramen|lucky me|pancit canton|cup noodles', [380, 8, 52, 15, 3, 1500], 'pack|packs|packet|packets|cup|cups|bowl|bowls'],
       ['Pasta', 'pasta|spaghetti|carbonara|alfredo', [400, 14, 60, 12, 8, 600], 'plate|plates|bowl|bowls|serving|servings|cup|cups'],
       ['Pancit', 'pancit|pancit bihon|bihon|pancit canton guisado', [350, 12, 55, 9, 4, 800], 'plate|plates|serving|servings'],
@@ -661,6 +658,21 @@
       ['Ketchup', 'ketchup|banana ketchup', [20, 0.2, 5, 0, 4, 160], 'tbsp|tablespoon|tablespoons'],
       ['Mayonnaise', 'mayonnaise|mayo', [90, 0.1, 0.1, 10, 0.1, 90], 'tbsp|tablespoon|tablespoons'],
       ['Soy Sauce', 'soy sauce|toyo', [10, 1, 1, 0, 0, 900], 'tbsp|tablespoon|tablespoons'],
+      ['Chocolate Chip Cookie', 'chocolate chip cookie|chocolate chip cookies|choc chip cookie|choc chip cookies|chocolate-chip cookie|chocolate-chip cookies', [180, 2, 24, 9, 14, 120], 'piece|pieces|pc|pcs'],
+      ['Oatmeal Cookie', 'oatmeal cookie|oatmeal cookies|oat cookie|oat cookies|oatmeal raisin cookie|oatmeal raisin cookies', [140, 2, 20, 6, 10, 115], 'piece|pieces|pc|pcs'],
+      ['Sugar Cookie', 'sugar cookie|sugar cookies', [150, 1.5, 20, 7, 11, 95], 'piece|pieces|pc|pcs'],
+      ['Brownie', 'brownie|brownies|chocolate brownie|chocolate brownies', [230, 3, 36, 9, 24, 150], 'piece|pieces|pc|pcs'],
+      ['Chocolate Cake', 'chocolate cake|slice of chocolate cake|chocolate cake slice', [350, 4, 50, 15, 35, 300], 'slice|slices|piece|pieces|pc|pcs'],
+      ['Chocolate', 'chocolate|chocolate bar|candy|milk chocolate bar', [220, 3, 25, 13, 23, 35], 'bar|bars|piece|pieces'],
+      ['Milk Chocolate', 'milk chocolate', [220, 3, 25, 13, 23, 35], 'bar|bars|piece|pieces|square|squares'],
+      ['Dark Chocolate', 'dark chocolate', [170, 2.2, 13, 12, 7, 6], 'bar|bars|piece|pieces|square|squares|oz'],
+      ['Chocolate Milk', 'chocolate milk|choco milk', [190, 8, 26, 6, 24, 150], 'cup|cups|glass|glasses'],
+      ['Almond Milk', 'almond milk', [40, 1, 3, 3, 2, 170], 'cup|cups|glass|glasses'],
+      ['Oat Milk', 'oat milk', [120, 3, 16, 5, 7, 100], 'cup|cups|glass|glasses'],
+      ['Cream Cheese', 'cream cheese', [50, 1, 1, 5, 1, 45], 'tbsp|tablespoon|tablespoons|serving|servings'],
+      ['Jam', 'jam|jelly|strawberry jam|fruit jam|marmalade', [56, 0.1, 14, 0, 10, 6], 'tbsp|tablespoon|tablespoons'],
+      ['Maple Syrup', 'maple syrup|syrup|pancake syrup', [52, 0, 13, 0, 12, 2], 'tbsp|tablespoon|tablespoons'],
+      ['Whipped Cream', 'whipped cream', [15, 0.1, 0.4, 1.3, 0.3, 2], 'tbsp|tablespoon|tablespoons'],
       ['Water', 'water|tubig', [0, 0, 0, 0, 0, 0], 'glass|glasses|cup|cups|bottle|bottles'],
     ].map(([name, aliases, v, units]) => ({
       name, aliases: aliases.split('|'),
@@ -684,18 +696,59 @@
       return null;
     }
 
+    // All aliases, longest phrase first, each matched on whole-word boundaries.
+    const FOOD_ALIASES = FOOD_DB.flatMap(food => food.aliases.map(alias => ({ alias, food })))
+      .sort((a, b) => b.alias.length - a.alias.length || b.alias.split(/\s+/).length - a.alias.split(/\s+/).length);
+    const ALIAS_EXACT = new Map();
+    for (const e of FOOD_ALIASES) if (!ALIAS_EXACT.has(e.alias)) ALIAS_EXACT.set(e.alias, e.food);
+
+    function isWordChar(c) { return !!c && /[a-z0-9]/.test(c); }
+
+    function findAliasAt(text, alias, from) {
+      let idx = text.indexOf(alias, from);
+      while (idx !== -1) {
+        const before = idx === 0 ? '' : text[idx - 1];
+        const after = text[idx + alias.length] || '';
+        if (!isWordChar(before) && !isWordChar(after)) return idx;
+        idx = text.indexOf(alias, idx + 1);
+      }
+      return -1;
+    }
+
+    // Whole-phrase lookup (exact alias), then longest contained alias.
     function matchFood(text) {
-      let best = null;
-      for (const food of FOOD_DB) {
-        for (const alias of food.aliases) {
-          const re = new RegExp('(^|\\s)' + escapeRegExp(alias) + '(?=\\s|$)');
-          const m = re.exec(text);
-          if (m && (!best || alias.length > best.alias.length)) {
-            best = { food, alias, index: m.index + m[1].length };
-          }
+      const t = String(text || '').trim().replace(/\s+/g, ' ');
+      if (!t) return null;
+      if (ALIAS_EXACT.has(t)) return { food: ALIAS_EXACT.get(t), alias: t, index: 0 };
+      for (const e of FOOD_ALIASES) {
+        const idx = findAliasAt(t, e.alias, 0);
+        if (idx !== -1) return { food: e.food, alias: e.alias, index: idx };
+      }
+      return null;
+    }
+
+    // Left-to-right scan; at each position the longest alias wins, so
+    // "chocolate chip cookie" is never captured by "chocolate".
+    function scanIngredients(text) {
+      const found = [];
+      let pos = 0;
+      while (pos < text.length) {
+        if (!isWordChar(text[pos])) { pos++; continue; }
+        let hit = null;
+        for (const e of FOOD_ALIASES) {
+          if (!text.startsWith(e.alias, pos)) continue;
+          const before = pos === 0 ? '' : text[pos - 1];
+          const after = text[pos + e.alias.length] || '';
+          if (!isWordChar(before) && !isWordChar(after)) { hit = e; break; }
+        }
+        if (hit) {
+          found.push({ start: pos, end: pos + hit.alias.length, food: hit.food, alias: hit.alias });
+          pos += hit.alias.length;
+        } else {
+          while (pos < text.length && isWordChar(text[pos])) pos++;
         }
       }
-      return best;
+      return found;
     }
 
     function roundMacro(v, key) {
@@ -703,11 +756,52 @@
       return Math.round(v * 10) / 10;
     }
 
+    function makeFoodItem(food, qty, unit) {
+      const display = (qty !== 1 ? formatQty(qty) + ' ' : '') + (unit ? unit + ' ' : '') + pluralName(food.name, qty);
+      return {
+        name: display.trim(),
+        qty,
+        matched: true,
+        calories: roundMacro(food.kcal * qty, 'calories'),
+        protein: roundMacro(food.protein * qty, 'protein'),
+        carbs: roundMacro(food.carbs * qty, 'carbs'),
+        fat: roundMacro(food.fat * qty, 'fat'),
+        sugar: roundMacro(food.sugar * qty, 'sugar'),
+        sodium: roundMacro(food.sodium * qty, 'sodium'),
+      };
+    }
+
+    function makeEstimateItem(label, q) {
+      return {
+        name: (q !== 1 ? formatQty(q) + ' ' : '') + label.replace(/\b\w/g, c => c.toUpperCase()),
+        qty: q,
+        matched: false,
+        calories: Math.round(200 * q), protein: roundMacro(6 * q, 'protein'), carbs: roundMacro(25 * q, 'carbs'),
+        fat: roundMacro(8 * q, 'fat'), sugar: roundMacro(6 * q, 'sugar'), sodium: Math.round(350 * q),
+      };
+    }
+
+    function splitSegment(seg) {
+      const tokens = seg.split(/\s+/).filter(Boolean);
+      let qty = null;
+      let i = 0;
+      const q0 = tokens.length ? parseQuantityToken(tokens[0]) : null;
+      if (q0 !== null && tokens.length > 1) { qty = q0; i = 1; }
+      let rest = tokens.slice(i).filter(t => !(qty !== null && (t === 'a' || t === 'an')));
+      let unit = null;
+      if (qty !== null && rest.length > 1 && GENERIC_UNITS.includes(rest[0])) {
+        unit = rest[0]; rest = rest.slice(1);
+      }
+      rest = rest.filter((t, idx) => !(t === 'of' && idx === 0));
+      return { qty, unit, foodText: rest.join(' '), tokens };
+    }
+
     function parseFoodText(input) {
       const raw = String(input || '').trim();
       if (!raw) return { items: [], totals: zeroMacros(), unknown: [] };
       const normalized = raw.toLowerCase()
         .replace(/[()]/g, ' ')
+        .replace(/\s*\bw\/\s*/g, ' + ')
         .replace(/\s*&\s*/g, ' + ')
         .replace(/\s+and\s+/g, ' + ')
         .replace(/\s+plus\s+/g, ' + ')
@@ -717,61 +811,39 @@
       const items = [];
       const unknown = [];
       for (const seg of segments) {
-        const tokens = seg.split(/\s+/);
-        let qty = null;
-        let qtyText = '';
-        let i = 0;
-        // leading quantity: "2", "1.5", "1/2", "half", "two", "a"
-        const q0 = parseQuantityToken(tokens[0]);
-        if (q0 !== null && tokens.length > 1) {
-          qty = q0; qtyText = tokens[0]; i = 1;
-          // "1 and a half" not supported; "half a" -> handled: half then a (skip)
-          if (tokens[i] && NUMBER_WORDS[tokens[i]] !== undefined && tokens[i] !== 'a' && tokens[i] !== 'an' && qtyText !== 'half') {
-            // ignore
-          }
+        const { qty, unit } = splitSegment(seg);
+        let clean = splitSegment(seg).foodText.replace(/\s+/g, ' ').trim();
+        const exact = clean ? ALIAS_EXACT.get(clean) : null;
+        if (exact) {
+          items.push(makeFoodItem(exact, qty === null ? 1 : qty, unit));
+          continue;
         }
-        let rest = tokens.slice(i).filter(t => !(qty !== null && (t === 'a' || t === 'an')));
-        // unit word right after quantity
-        let unit = null;
-        if (qty !== null && rest.length > 1 && GENERIC_UNITS.includes(rest[0])) {
-          unit = rest[0]; rest = rest.slice(1);
-        }
-        rest = rest.filter((t, idx) => !(t === 'of' && idx === 0));
-        const foodText = rest.join(' ');
-        const found = matchFood(foodText) || matchFood(seg);
-        if (found) {
-          if (qty === null) {
-            // quantity might appear after the food ("eggs 2")
-            const after = foodText.split(/\s+/);
-            const last = parseQuantityToken(after[after.length - 1]);
-            qty = (after.length > 1 && last !== null && /^\d/.test(after[after.length - 1])) ? last : 1;
-          }
-          const f = found.food;
-          const mult = qty;
-          const display = (mult !== 1 ? formatQty(mult) + ' ' : '') + (unit ? unit + ' ' : '') + pluralName(f.name, mult);
-          items.push({
-            name: display.trim(),
-            qty: mult,
-            matched: true,
-            calories: roundMacro(f.kcal * mult, 'calories'),
-            protein: roundMacro(f.protein * mult, 'protein'),
-            carbs: roundMacro(f.carbs * mult, 'carbs'),
-            fat: roundMacro(f.fat * mult, 'fat'),
-            sugar: roundMacro(f.sugar * mult, 'sugar'),
-            sodium: roundMacro(f.sodium * mult, 'sodium'),
+        // No whole-phrase match: pull out every known ingredient phrase (longest first).
+        const hits = clean ? scanIngredients(clean) : [];
+        if (hits.length >= 1) {
+          hits.forEach((h, idx) => {
+            let q = 1;
+            let u = null;
+            if (idx === 0 && qty !== null) { q = qty; u = unit; }
+            const beforeTxt = clean.slice(idx === 0 ? 0 : hits[idx - 1].end, h.start).trim().split(/\s+/).filter(Boolean);
+            if (!(idx === 0 && qty !== null) && beforeTxt.length) {
+              const lastTok = beforeTxt[beforeTxt.length - 1];
+              const pq = parseQuantityToken(lastTok);
+              if (pq !== null && lastTok !== 'a' && lastTok !== 'an') q = pq;
+            }
+            // quantity written right after the last ingredient ("eggs 2")
+            if (idx === hits.length - 1 && hits.length === 1 && qty === null) {
+              const after = clean.slice(h.end).trim().split(/\s+/).filter(Boolean);
+              if (after.length === 1 && /^\d/.test(after[0]) && parseQuantityToken(after[0]) !== null) q = parseQuantityToken(after[0]);
+            }
+            items.push(makeFoodItem(h.food, q, u));
           });
-        } else {
-          const q = qty === null ? 1 : qty;
-          const label = rest.filter(t => !SKIP_WORDS.includes(t)).join(' ') || seg;
-          unknown.push(label);
-          items.push({
-            name: (q !== 1 ? formatQty(q) + ' ' : '') + label.replace(/\b\w/g, c => c.toUpperCase()),
-            qty: q,
-            matched: false,
-            calories: Math.round(200 * q), protein: roundMacro(6 * q, 'protein'), carbs: roundMacro(25 * q, 'carbs'),
-            fat: roundMacro(8 * q, 'fat'), sugar: roundMacro(6 * q, 'sugar'), sodium: Math.round(350 * q),
-          });
+          continue;
         }
+        const q = qty === null ? 1 : qty;
+        const label = clean.split(/\s+/).filter(t => t && !SKIP_WORDS.includes(t)).join(' ') || seg;
+        unknown.push(label);
+        items.push(makeEstimateItem(label, q));
       }
       return { items, totals: sumItems(items), unknown };
     }
@@ -779,7 +851,7 @@
     function pluralName(name, q) {
       if (q <= 1) return name;
       if (/s$/.test(name)) return name;
-      const map = { 'Egg': 'Eggs', 'Boiled Egg': 'Boiled Eggs', 'Fried Egg': 'Fried Eggs', 'Banana': 'Bananas', 'Apple': 'Apples', 'Orange': 'Oranges', 'Pancake': 'Pancakes', 'Potato': 'Potatoes', 'Sweet Potato': 'Sweet Potatoes', 'Donut': 'Donuts', 'Cupcake': 'Cupcakes', 'Cookie': 'Cookies', 'Burger': 'Burgers', 'Sandwich': 'Sandwiches', 'Hotdog': 'Hotdogs' };
+      const map = { 'Egg': 'Eggs', 'Boiled Egg': 'Boiled Eggs', 'Fried Egg': 'Fried Eggs', 'Banana': 'Bananas', 'Apple': 'Apples', 'Orange': 'Oranges', 'Pancake': 'Pancakes', 'Potato': 'Potatoes', 'Sweet Potato': 'Sweet Potatoes', 'Donut': 'Donuts', 'Cupcake': 'Cupcakes', 'Cookie': 'Cookies', 'Chocolate Chip Cookie': 'Chocolate Chip Cookies', 'Oatmeal Cookie': 'Oatmeal Cookies', 'Sugar Cookie': 'Sugar Cookies', 'Brownie': 'Brownies', 'Sausage': 'Sausages', 'Burger': 'Burgers', 'Sandwich': 'Sandwiches', 'Hotdog': 'Hotdogs' };
       return map[name] || name;
     }
 
@@ -957,6 +1029,7 @@
     let foodModalMeal = 'breakfast';
     let foodPreview = null; // { items, totals, unknown }
     let foodPreviewEdited = false;
+    let foodTray = []; // ingredients stacked with + Add
 
     function suggestMeal() {
       const h = new Date().getHours();
@@ -970,6 +1043,7 @@
       foodModalMeal = MEAL_IDS.includes(mealId) ? mealId : suggestMeal();
       foodPreview = null;
       foodPreviewEdited = false;
+      foodTray = [];
       document.getElementById('foodTextInput').value = '';
       renderFoodModal();
       document.getElementById('logFoodModal').classList.remove('hidden');
@@ -980,11 +1054,54 @@
       document.getElementById('logFoodModal').classList.add('hidden');
     }
 
+    function currentModalItems() {
+      const input = document.getElementById('foodTextInput');
+      const typed = parseFoodText(input ? input.value : '');
+      return { typed, items: foodTray.concat(typed.items) };
+    }
+
+    function rebuildFoodPreview() {
+      const { items } = currentModalItems();
+      foodPreview = { items, totals: sumItems(items), unknown: [] };
+      foodPreviewEdited = false;
+    }
+
+    function renderIngredientTray() {
+      const tray = document.getElementById('ingredientTray');
+      if (!tray) return;
+      if (!foodTray.length) { tray.classList.add('hidden'); tray.innerHTML = ''; return; }
+      tray.classList.remove('hidden');
+      const t = sumItems(foodTray);
+      tray.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-tealdark">Combined meal · ${foodTray.length} ${foodTray.length === 1 ? 'ingredient' : 'ingredients'}</span>
+          <button id="clearTrayBtn" type="button" class="text-[10px] font-bold text-charcoal/50 tap-spring">Clear</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${foodTray.map((it, idx) => `
+            <span class="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-white border border-tealcourt/25 text-[11px] font-bold text-charcoal">
+              ${escapeHtml(it.name)} <span class="text-charcoal/55 font-semibold">(${fmtNum(it.calories)} kcal)</span>
+              <button type="button" data-tray-remove="${idx}" aria-label="Remove ${escapeHtml(it.name)}" class="tray-remove-btn tap-spring w-4 h-4 rounded-full bg-cream text-charcoal/60 text-[10px] font-black flex items-center justify-center">×</button>
+            </span>
+          `).join('')}
+        </div>
+        <p class="text-[10px] font-bold text-tealdark">Stacked so far: ${fmtNum(t.calories)} kcal · ${fmtNum(t.protein)}g P</p>
+      `;
+      tray.querySelectorAll('.tray-remove-btn').forEach(b => b.addEventListener('click', () => {
+        foodTray.splice(Number(b.dataset.trayRemove), 1);
+        rebuildFoodPreview();
+        renderFoodModal();
+      }));
+      const clr = document.getElementById('clearTrayBtn');
+      if (clr) clr.addEventListener('click', () => { foodTray = []; rebuildFoodPreview(); renderFoodModal(); });
+    }
+
     function renderFoodModal() {
       document.querySelectorAll('.food-meal-pill').forEach(b => {
         const on = b.dataset.foodMeal === foodModalMeal;
         b.className = 'food-meal-pill tap-spring flex-1 py-2 rounded-full text-[11px] font-extrabold border ' + (on ? 'bg-tealcourt text-white border-tealcourt' : 'bg-cream text-charcoal/70 border-sage');
       });
+      renderIngredientTray();
       const box = document.getElementById('foodPreviewBox');
       const saveBtn = document.getElementById('saveFoodBtn');
       if (!foodPreview || !foodPreview.items.length) {
@@ -1004,15 +1121,34 @@
       for (const k of MACRO_KEYS) afterLevels[k] = getMacroLevel(k, after[k]);
       const afterHigh = MACRO_KEYS.filter(k => afterLevels[k] === 'high');
       const afterMod = MACRO_KEYS.filter(k => afterLevels[k] === 'moderate');
+      const items = foodPreview.items;
+      const raw = sumItems(items);
 
       box.innerHTML = `
+        ${items.length > 1 ? `
+          <div id="ingredientBreakdown" class="rounded-xl bg-white border border-sage px-2.5 py-2 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-charcoal/60">Detected ingredients</span>
+              <span class="text-[10px] font-extrabold text-tealdark">${items.length} combined · ${fmtNum(raw.calories)} kcal</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              ${items.map((it, idx) => `${idx ? '<span class="text-[11px] font-black text-charcoal/40">+</span>' : ''}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${it.matched ? 'bg-sage/80 text-tealdark' : 'bg-[#F59E0B]/15 text-[#B45309]'}">${escapeHtml(it.name)} (${fmtNum(it.calories)} kcal)</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
         <div class="space-y-1">
-          ${foodPreview.items.map(it => `
+          ${items.map(it => `
             <div class="flex items-center justify-between text-[11px] font-semibold ${it.matched ? 'text-charcoal' : 'text-[#B45309]'}">
               <span class="truncate">${escapeHtml(it.name)}${it.matched ? '' : ' <span class="text-[9px] font-bold">(estimate — adjust below)</span>'}</span>
               <span class="shrink-0 text-charcoal/60">${fmtNum(it.calories)} kcal · ${fmtNum(it.protein)}g P</span>
             </div>
           `).join('')}
+          ${items.length > 1 ? `
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-charcoal border-t border-sage pt-1">
+              <span>Combined total</span>
+              <span>${fmtNum(raw.calories)} kcal · ${fmtNum(raw.protein)}g P</span>
+            </div>
+          ` : ''}
         </div>
         <div class="grid grid-cols-3 gap-2 pt-1">
           ${MACRO_KEYS.map(k => `
@@ -1037,13 +1173,29 @@
       });
     }
 
+    function addIngredientToTray() {
+      const input = document.getElementById('foodTextInput');
+      const typed = parseFoodText(input.value);
+      if (!typed.items.length) { showToast('Type an ingredient first'); return; }
+      foodTray.push(...typed.items);
+      input.value = '';
+      rebuildFoodPreview();
+      renderFoodModal();
+      input.focus();
+    }
+
     function updateFoodPreviewFromText(text) {
-      foodPreview = parseFoodText(text);
-      foodPreviewEdited = false;
+      rebuildFoodPreview();
       renderFoodModal();
     }
 
     function saveFoodFromModal() {
+      if (foodTray.length) {
+        // include anything still typed in the box; keep manual tweaks if she made them
+        const edited = foodPreviewEdited && foodPreview ? { ...foodPreview.totals } : null;
+        rebuildFoodPreview();
+        if (edited) { foodPreview.totals = edited; foodPreviewEdited = true; }
+      }
       if (!foodPreview || !foodPreview.items.length) {
         showToast('Type what you ate first');
         return;
@@ -1100,6 +1252,7 @@
         });
       });
       document.getElementById('saveFoodBtn').addEventListener('click', saveFoodFromModal);
+      document.getElementById('addIngredientBtn').addEventListener('click', addIngredientToTray);
     }
 
     // =========================================================================
@@ -1126,6 +1279,7 @@
         bindTodayEvents();
       } else if (activeTab === 'weekly') {
         main.innerHTML = renderWeeklyView();
+        bindSummaryEvents();
       } else if (activeTab === 'netflix') {
         main.innerHTML = renderNetflixView();
         bindNetflixEvents();
@@ -1152,18 +1306,18 @@
               ${meta.badge}
             </span>
             <span class="text-xs font-extrabold text-tealcourt">
-              ${stats.totalDone} / ${stats.totalMax} taps
+              ${stats.totalDone} of ${stats.totalMax} daily goals
             </span>
           </div>
 
           <div class="flex flex-col items-center py-1">
-            <div id="avatarStage" class="w-44 h-44 rounded-3xl bg-gradient-to-b from-sage/70 to-cream flex items-center justify-center border border-tealcourt/15 shadow-inner relative overflow-hidden">
+            <div id="avatarStage" class="w-64 h-72 max-w-full rounded-[32px] bg-gradient-to-b from-sage/70 to-cream flex items-center justify-center border-2 border-tealcourt/20 shadow-inner relative overflow-hidden p-3">
               ${AVATAR_MODES.map(m => `
                 <img
                   data-avatar-mode="${m}"
                   src="${AVATAR_SRCS[m]}"
-                  alt="Mom tennis avatar (${m})"
-                  class="absolute inset-0 w-full h-full object-contain p-1.5 transition-all duration-200 pointer-events-none ${m === mode ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}"
+                  alt="Mama tennis avatar (${m})"
+                  class="absolute inset-3 w-[calc(100%-1.5rem)] h-[calc(100%-1.5rem)] object-contain transition-all duration-200 pointer-events-none ${m === mode ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}"
                 />
               `).join('')}
             </div>
@@ -1175,11 +1329,11 @@
           <!-- Daily Glow 15-Action Progress Bar with Star Milestones -->
           <div class="mt-3 bg-cream/90 rounded-2xl p-3.5 border border-sage">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-charcoal/80">Daily Glow Progress</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-charcoal/80">Mama's Diary Progress</span>
               <span class="text-sm font-black text-tealcourt">${stats.pct}%</span>
             </div>
 
-            <div class="relative pt-2 pb-4">
+            <div class="relative pt-2 pb-9">
               <div class="h-4 w-full bg-sage rounded-full overflow-hidden">
                 <div class="bar-fill h-full rounded-full bg-gradient-to-r from-tealcourt via-ball to-ballbright" style="width: ${stats.pct}%"></div>
               </div>
@@ -1197,10 +1351,10 @@
               }).join('')}
             </div>
 
-            <p class="text-center text-xs font-bold ${stats.tapsLeft === 0 ? 'text-tealcourt' : 'text-charcoal/70'}">
+            <p class="mt-2 text-center text-xs font-bold ${stats.tapsLeft === 0 ? 'text-tealcourt' : 'text-charcoal/70'}">
               ${stats.tapsLeft === 0
                 ? 'Game, Set, Match! All 15 daily glows completed! 🏆'
-                : `${stats.tapsLeft} ${stats.tapsLeft === 1 ? 'tap' : 'taps'} left to fill today's bar!`}
+                : `${stats.tapsLeft} ${stats.tapsLeft === 1 ? 'goal' : 'goals'} left for today!`}
             </p>
           </div>
         </section>
@@ -1282,7 +1436,7 @@
 
         <div class="pt-1 pb-2 text-center">
           <button id="resetTodayBtn" class="text-[11px] font-semibold text-charcoal/40 hover:text-softred tap-spring px-3 py-1.5 rounded-full">
-            Reset today's taps
+            Reset today's progress
           </button>
         </div>
       `;
@@ -1380,81 +1534,319 @@
       }
     }
 
+    // =========================================================================
+    // SUMMARY: WEEKLY & MONTHLY COMPILATIONS (reads only real saved day records)
+    // =========================================================================
+    let summaryMode = 'weekly'; // 'weekly' | 'monthly'
+    let summaryWeekOffset = 0;
+    let summaryMonthOffset = 0;
+    let summaryOpenDay = null; // date key of expanded day
+
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function keyOfDate(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function dateOfKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+    function addDays(d, n) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+    function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const wd = (x.getDay() + 6) % 7; return addDays(x, -wd); }
+
+    function formatRange(a, b) {
+      const sameYear = a.getFullYear() === b.getFullYear();
+      const left = MONTH_SHORT[a.getMonth()] + ' ' + a.getDate() + (sameYear ? '' : ', ' + a.getFullYear());
+      const right = (a.getMonth() === b.getMonth() ? '' : MONTH_SHORT[b.getMonth()] + ' ') + b.getDate() + ', ' + b.getFullYear();
+      return left + ' – ' + right;
+    }
+
+    // Summary for one stored day, or null when that day has no record / nothing recorded.
+    function getDaySummary(key) {
+      const d = state.days[key];
+      if (!d) return null;
+      ensureMealLogs(d);
+      const logs = getAllFoodLogs(d);
+      const stats = getDayStats(d);
+      const mealsChecked = (d.meals || []).some(m => m.logged);
+      const goalsChecked = (d.goals || []).some(g => g.done);
+      const hasRecord = logs.length > 0 || (d.water || 0) > 0 || mealsChecked || goalsChecked;
+      if (!hasRecord) return null;
+      const totals = sumItems(logs);
+      const ms = getMacroStatus(d);
+      return {
+        key, day: d, logs, stats, totals,
+        hasFood: logs.length > 0,
+        level: logs.length > 0 ? ms.overall : null,
+        water: Math.min(8, Math.max(0, d.water || 0)),
+      };
+    }
+
+    function compileDays(keys) {
+      const todayKey = getTodayKey();
+      const days = keys.map(k => ({ key: k, date: dateOfKey(k), future: k > todayKey, sum: getDaySummary(k) }));
+      const logged = days.filter(x => x.sum);
+      const withFood = logged.filter(x => x.sum.hasFood);
+      const avg = (arr, fn) => arr.length ? arr.reduce((a, x) => a + fn(x), 0) / arr.length : null;
+      const avgMacros = {};
+      for (const k of MACRO_KEYS) avgMacros[k] = avg(withFood, x => x.sum.totals[k]);
+      const goalsDone = logged.reduce((a, x) => a + x.sum.stats.totalDone, 0);
+      const goalsMax = logged.reduce((a, x) => a + x.sum.stats.totalMax, 0);
+      return {
+        days, logged, withFood,
+        daysLogged: logged.length,
+        avgCalories: avg(withFood, x => x.sum.totals.calories),
+        avgMacros,
+        totalWater: logged.reduce((a, x) => a + x.sum.water, 0),
+        goalsPct: goalsMax ? Math.round((goalsDone / goalsMax) * 100) : null,
+        goalsDone, goalsMax,
+        counts: {
+          good: withFood.filter(x => x.sum.level === 'good').length,
+          moderate: withFood.filter(x => x.sum.level === 'moderate').length,
+          high: withFood.filter(x => x.sum.level === 'high').length,
+        },
+      };
+    }
+
+    function levelBadge(level, hasFood) {
+      if (!hasFood) return '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-cream border border-sage text-charcoal/50">No food logged</span>';
+      const st = LEVEL_STYLE[level];
+      const label = level === 'good' ? 'Healthy' : st.label;
+      return '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold ' + st.pill + '">' + label + '</span>';
+    }
+
+    function levelDot(level) {
+      return level === 'high' ? '#EF4444' : level === 'moderate' ? '#F59E0B' : '#2A9D8F';
+    }
+
+    function fmtOrDash(v, suffix = '') { return v === null || v === undefined ? '—' : fmtNum(Math.round(v * 10) / 10) + suffix; }
+
+    function renderDayDetail(key) {
+      const sum = getDaySummary(key);
+      const d = dateOfKey(key);
+      const title = d.toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + MONTH_SHORT[d.getMonth()] + ' ' + d.getDate();
+      if (!sum) {
+        return '<div class="rounded-2xl bg-cream border border-sage p-3 text-center text-[11px] font-semibold text-charcoal/55">' + title + ': nothing logged on this day yet.</div>';
+      }
+      const day = sum.day;
+      const mealsHtml = MEAL_IDS.map(id => {
+        const logs = day.mealLogs[id] || [];
+        if (!logs.length) return '';
+        const kcal = logs.reduce((a, l) => a + (Number(l.calories) || 0), 0);
+        return '<div class="rounded-xl bg-white border border-sage/70 px-2.5 py-2">' +
+          '<div class="flex items-center justify-between text-[11px] font-extrabold text-charcoal"><span>' + MEAL_LABELS[id] + '</span><span class="text-charcoal/60">' + fmtNum(kcal) + ' kcal</span></div>' +
+          '<ul class="mt-1 space-y-0.5">' + logs.map(l => '<li class="flex items-center justify-between gap-2 text-[11px] font-semibold text-charcoal/80"><span class="truncate">' + escapeHtml(l.name) + '</span><span class="shrink-0 text-charcoal/55">' + fmtNum(l.calories) + ' kcal · ' + fmtNum(l.protein) + 'g P</span></li>').join('') + '</ul>' +
+          '</div>';
+      }).join('');
+      const t = sum.totals;
+      const macrosHtml = MACRO_KEYS.map(k => {
+        const lvl = sum.hasFood ? getMacroLevel(k, t[k]) : 'good';
+        const st = LEVEL_STYLE[lvl];
+        return '<div class="rounded-xl bg-white border border-sage/70 px-2 py-1.5 text-center">' +
+          '<p class="text-[9px] font-bold text-charcoal/55">' + MACRO_INFO[k].label + '</p>' +
+          '<p class="text-[11px] font-black ' + (sum.hasFood ? st.text : 'text-charcoal/40') + '">' + (sum.hasFood ? fmtNum(t[k]) : '—') + '<span class="font-bold text-charcoal/45"> / ' + fmtNum(MACRO_TARGETS[k]) + '</span></p>' +
+          '</div>';
+      }).join('');
+      const goalsList = (day.goals || []).map(g => '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (g.done ? 'bg-ball/30 text-charcoal' : 'bg-cream border border-sage text-charcoal/45') + '">' + (g.done ? '✓ ' : '') + escapeHtml(g.label) + '</span>').join('');
+      const mealsDone = (day.meals || []).filter(m => m.logged).map(m => m.label);
+      return '<div class="rounded-2xl bg-sage/35 border border-tealcourt/20 p-3 space-y-2">' +
+        '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-charcoal">' + title + '</span>' + levelBadge(sum.level, sum.hasFood) + '</div>' +
+        (mealsHtml || '<p class="text-[11px] font-semibold text-charcoal/55">No foods logged on this day.</p>') +
+        '<div class="grid grid-cols-3 gap-1.5">' + macrosHtml + '</div>' +
+        '<div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold text-charcoal/75">' +
+          '<span>💧 Water: ' + sum.water + ' of 8 glasses</span>' +
+          '<span>✅ Daily goals: ' + sum.stats.totalDone + '/' + sum.stats.totalMax + '</span>' +
+        '</div>' +
+        '<p class="text-[10px] font-semibold text-charcoal/55">Meals checked: ' + (mealsDone.length ? mealsDone.join(', ') : 'none') + '</p>' +
+        (goalsList ? '<div class="flex flex-wrap gap-1">' + goalsList + '</div>' : '') +
+        '</div>';
+    }
+
+    function statTile(value, label, cls = 'bg-cream border border-sage') {
+      return '<div class="rounded-2xl ' + cls + ' p-2.5 text-center"><p class="text-lg font-black text-tealcourt leading-tight">' + value + '</p><p class="text-[10px] font-bold text-charcoal/65 leading-tight mt-0.5">' + label + '</p></div>';
+    }
+
+    function countsRow(c) {
+      return '<div class="grid grid-cols-3 gap-2 text-center">' +
+        '<div class="rounded-xl bg-sage/70 py-1.5"><p class="text-sm font-black text-tealcourt">' + c.good + '</p><p class="text-[9px] font-bold text-tealdark">Healthy days</p></div>' +
+        '<div class="rounded-xl bg-[#F59E0B]/15 py-1.5"><p class="text-sm font-black text-[#D97706]">' + c.moderate + '</p><p class="text-[9px] font-bold text-[#B45309]">Moderate days</p></div>' +
+        '<div class="rounded-xl bg-[#EF4444]/10 py-1.5"><p class="text-sm font-black text-[#DC2626]">' + c.high + '</p><p class="text-[9px] font-bold text-[#DC2626]">High days</p></div>' +
+        '</div>';
+    }
+
+    function navRow(kind, label, canNext) {
+      return '<div class="flex items-center justify-between gap-2">' +
+        '<button data-summary-nav="' + kind + '-prev" class="summary-nav tap-spring px-3 py-1.5 rounded-full bg-sage text-tealdark text-[11px] font-extrabold">‹ Prev</button>' +
+        '<span class="text-sm font-extrabold text-charcoal text-center">' + label + '</span>' +
+        '<button data-summary-nav="' + kind + '-next" ' + (canNext ? '' : 'disabled') + ' class="summary-nav tap-spring px-3 py-1.5 rounded-full bg-sage text-tealdark text-[11px] font-extrabold ' + (canNext ? '' : 'opacity-40') + '">Next ›</button>' +
+        '</div>';
+    }
+
+    function renderDayRow(x) {
+      const d = x.date;
+      const name = d.toLocaleDateString('en-US', { weekday: 'short' }) + ' · ' + MONTH_SHORT[d.getMonth()] + ' ' + d.getDate();
+      const todayKey = getTodayKey();
+      const open = summaryOpenDay === x.key;
+      if (!x.sum) {
+        return '<div class="rounded-2xl border border-sage bg-cream/60 px-3 py-2.5 flex items-center justify-between">' +
+          '<span class="text-xs font-extrabold ' + (x.key === todayKey ? 'text-tealcourt' : 'text-charcoal/55') + '">' + name + (x.key === todayKey ? ' · Today' : '') + '</span>' +
+          '<span class="text-[10px] font-semibold text-charcoal/45">' + (x.future ? 'Upcoming' : 'Nothing logged') + '</span></div>';
+      }
+      const s = x.sum;
+      const foods = s.logs.map(l => l.name).join(', ');
+      return '<div class="rounded-2xl border ' + (open ? 'border-tealcourt bg-sage/30' : 'border-sage bg-cream') + ' overflow-hidden">' +
+        '<button data-summary-day="' + x.key + '" class="summary-day-btn tap-spring w-full text-left px-3 py-2.5 space-y-1">' +
+          '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-charcoal">' + name + (x.key === todayKey ? ' · Today' : '') + '</span>' + levelBadge(s.level, s.hasFood) + '</div>' +
+          '<div class="flex flex-wrap gap-x-3 text-[11px] font-bold text-charcoal/70">' +
+            '<span>🔥 ' + (s.hasFood ? fmtNum(s.totals.calories) + ' kcal' : '—') + '</span>' +
+            '<span>✅ ' + s.stats.totalDone + '/' + s.stats.totalMax + ' goals</span>' +
+            '<span>💧 ' + s.water + '/8</span>' +
+          '</div>' +
+          '<p class="text-[10px] font-semibold text-charcoal/55 truncate">' + (foods ? escapeHtml(foods) : 'No foods logged') + '</p>' +
+          '<p class="text-[10px] font-bold text-tealdark">' + (open ? 'Hide details ▲' : 'Tap to see foods & macros ▼') + '</p>' +
+        '</button>' +
+        (open ? '<div class="px-2.5 pb-2.5">' + renderDayDetail(x.key) + '</div>' : '') +
+        '</div>';
+    }
+
+    function renderWeeklySummary() {
+      const start = addDays(mondayOf(new Date()), summaryWeekOffset * 7);
+      const keys = Array.from({ length: 7 }, (_, i) => keyOfDate(addDays(start, i)));
+      const c = compileDays(keys);
+      return '<section class="rounded-[28px] bg-white border border-sage shadow-sm p-4 space-y-3">' +
+        navRow('week', formatRange(start, addDays(start, 6)), summaryWeekOffset < 0) +
+        '<div class="grid grid-cols-3 gap-2">' +
+          statTile(c.daysLogged + '/7', 'Days logged', 'bg-sage/60') +
+          statTile(fmtOrDash(c.avgCalories), 'Avg daily kcal') +
+          statTile(c.goalsPct === null ? '—' : c.goalsPct + '%', 'Goals completed') +
+        '</div>' +
+        '<div class="grid grid-cols-4 gap-2">' +
+          statTile(fmtOrDash(c.avgMacros.protein, 'g'), 'Avg protein') +
+          statTile(fmtOrDash(c.avgMacros.carbs, 'g'), 'Avg carbs') +
+          statTile(fmtOrDash(c.avgMacros.fat, 'g'), 'Avg fat') +
+          statTile(String(c.totalWater), 'Water glasses', 'bg-sage/60') +
+        '</div>' +
+        countsRow(c.counts) +
+        (c.daysLogged === 0 ? '<p class="text-center text-[11px] font-semibold text-charcoal/55">No days logged in this week yet.</p>' : '') +
+        '</section>' +
+        '<section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-2">' +
+          '<h3 class="text-sm font-extrabold text-charcoal">Day by Day (Mon – Sun)</h3>' +
+          c.days.map(renderDayRow).join('') +
+        '</section>';
+    }
+
+    function renderMonthlySummary() {
+      const now = new Date();
+      const first = new Date(now.getFullYear(), now.getMonth() + summaryMonthOffset, 1);
+      const y = first.getFullYear(), m = first.getMonth();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const keys = Array.from({ length: daysInMonth }, (_, i) => keyOfDate(new Date(y, m, i + 1)));
+      const c = compileDays(keys);
+
+      // Week-by-week mini compilation (Mon–Sun weeks overlapping this month)
+      const weeks = [];
+      let ws = mondayOf(first);
+      while (ws <= new Date(y, m, daysInMonth)) {
+        const wk = Array.from({ length: 7 }, (_, i) => keyOfDate(addDays(ws, i))).filter(k => keys.includes(k));
+        weeks.push({ start: ws, comp: compileDays(wk) });
+        ws = addDays(ws, 7);
+      }
+
+      const lead = (first.getDay() + 6) % 7;
+      const todayKey = getTodayKey();
+      const cells = [];
+      for (let i = 0; i < lead; i++) cells.push('<div></div>');
+      for (const x of c.days) {
+        const s = x.sum;
+        let style = 'bg-cream border border-sage text-charcoal/45';
+        if (s) style = s.hasFood
+          ? (s.level === 'high' ? 'bg-[#EF4444]/15 border border-[#EF4444]/40 text-[#DC2626]' : s.level === 'moderate' ? 'bg-[#F59E0B]/20 border border-[#F59E0B]/50 text-[#B45309]' : 'bg-tealcourt/15 border border-tealcourt/40 text-tealdark')
+          : 'bg-sage/70 border border-tealcourt/25 text-tealdark';
+        if (x.future) style = 'bg-white border border-sage/60 text-charcoal/25';
+        const sel = summaryOpenDay === x.key ? ' ring-2 ring-charcoal/60' : '';
+        const todayRing = x.key === todayKey ? ' ring-2 ring-ball' : '';
+        cells.push('<button data-summary-day="' + x.key + '" class="summary-day-btn tap-spring aspect-square rounded-xl text-[11px] font-extrabold flex items-center justify-center ' + style + sel + todayRing + '">' + x.date.getDate() + '</button>');
+      }
+
+      return '<section class="rounded-[28px] bg-white border border-sage shadow-sm p-4 space-y-3">' +
+        navRow('month', MONTH_NAMES[m] + ' ' + y, summaryMonthOffset < 0) +
+        '<div class="grid grid-cols-3 gap-2">' +
+          statTile(String(c.daysLogged), 'Active days logged', 'bg-sage/60') +
+          statTile(fmtOrDash(c.avgCalories), 'Avg daily kcal') +
+          statTile(c.goalsPct === null ? '—' : c.goalsPct + '%', 'Overall goals') +
+        '</div>' +
+        '<div class="grid grid-cols-3 gap-2">' +
+          statTile(fmtOrDash(c.avgMacros.protein, 'g'), 'Avg protein') +
+          statTile(fmtOrDash(c.avgMacros.carbs, 'g'), 'Avg carbs') +
+          statTile(fmtOrDash(c.avgMacros.fat, 'g'), 'Avg fat') +
+        '</div>' +
+        '<div class="grid grid-cols-3 gap-2">' +
+          statTile(fmtOrDash(c.avgMacros.sugar, 'g'), 'Avg sugar') +
+          statTile(fmtOrDash(c.avgMacros.sodium, 'mg'), 'Avg sodium') +
+          statTile(String(c.totalWater), 'Water glasses', 'bg-sage/60') +
+        '</div>' +
+        countsRow(c.counts) +
+        (c.daysLogged === 0 ? '<p class="text-center text-[11px] font-semibold text-charcoal/55">No days logged in this month yet.</p>' : '') +
+        '</section>' +
+        '<section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-2">' +
+          '<h3 class="text-sm font-extrabold text-charcoal">Week by Week</h3>' +
+          weeks.map((w, i) => {
+            const wc = w.comp;
+            return '<div class="rounded-2xl bg-cream border border-sage px-3 py-2 flex items-center justify-between gap-2">' +
+              '<div><p class="text-xs font-extrabold text-charcoal">Week ' + (i + 1) + '</p><p class="text-[10px] font-semibold text-charcoal/55">' + formatRange(w.comp.days[0].date, w.comp.days[w.comp.days.length - 1].date) + '</p></div>' +
+              '<div class="flex gap-3 text-center">' +
+                '<div><p class="text-xs font-black text-tealcourt">' + fmtOrDash(wc.avgCalories) + '</p><p class="text-[9px] font-bold text-charcoal/55">avg kcal</p></div>' +
+                '<div><p class="text-xs font-black text-tealcourt">' + wc.daysLogged + '/' + wc.days.length + '</p><p class="text-[9px] font-bold text-charcoal/55">days logged</p></div>' +
+                '<div><p class="text-xs font-black text-tealcourt">' + (wc.goalsPct === null ? '—' : wc.goalsPct + '%') + '</p><p class="text-[9px] font-bold text-charcoal/55">goals</p></div>' +
+              '</div></div>';
+          }).join('') +
+        '</section>' +
+        '<section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-2.5">' +
+          '<h3 class="text-sm font-extrabold text-charcoal">Monthly Calendar</h3>' +
+          '<div class="grid grid-cols-7 gap-1.5 text-center">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(n => '<span class="text-[9px] font-extrabold text-charcoal/45">' + n + '</span>').join('') + cells.join('') + '</div>' +
+          '<div class="flex flex-wrap gap-x-3 gap-y-1 text-[9px] font-bold text-charcoal/60">' +
+            '<span><span class="inline-block w-2 h-2 rounded-full bg-tealcourt mr-1"></span>Healthy</span>' +
+            '<span><span class="inline-block w-2 h-2 rounded-full bg-[#F59E0B] mr-1"></span>Moderate</span>' +
+            '<span><span class="inline-block w-2 h-2 rounded-full bg-[#EF4444] mr-1"></span>High</span>' +
+            '<span><span class="inline-block w-2 h-2 rounded-full bg-sage border border-tealcourt/40 mr-1"></span>Logged, no food</span>' +
+          '</div>' +
+          (summaryOpenDay && keys.includes(summaryOpenDay) ? renderDayDetail(summaryOpenDay) : '<p class="text-center text-[11px] font-semibold text-charcoal/50">Tap any day to see its full breakdown.</p>') +
+        '</section>';
+    }
+
     function renderWeeklyView() {
-      const daysList = [];
-      let totalWeeklyTaps = 0;
-      let streak = 0;
+      const toggle = '<div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-white border border-sage shadow-sm">' +
+        ['weekly', 'monthly'].map(mode => '<button data-summary-mode="' + mode + '" class="summary-mode-btn tap-spring py-2 rounded-full text-xs font-extrabold ' + (summaryMode === mode ? 'bg-tealcourt text-white' : 'text-charcoal/60') + '">' + (mode === 'weekly' ? 'Weekly' : 'Monthly') + '</button>').join('') +
+        '</div>';
+      return toggle + (summaryMode === 'monthly' ? renderMonthlySummary() : renderWeeklySummary()) + renderInstallGuide();
+    }
 
-      for (let i = -6; i <= 0; i++) {
-        const d = new Date();
-        d.setDate(d.getDate() + i);
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const label = d.toLocaleDateString(undefined, { weekday: 'short' });
-        const stats = state.days[key] ? getDayStats(state.days[key]) : { totalDone: 0, pct: 0 };
-        totalWeeklyTaps += stats.totalDone;
-        daysList.push({ label, key, ...stats, isToday: i === 0 });
-      }
+    function renderInstallGuide() {
+      return '<section class="rounded-[24px] bg-gradient-to-br from-sage to-white border border-tealcourt/20 p-4 space-y-2">' +
+          '<div class="flex items-center gap-2"><span class="text-lg">📱</span><h3 class="text-sm font-extrabold text-charcoal">Add to iPhone Home Screen</h3></div>' +
+          '<p class="text-xs text-charcoal/75 leading-relaxed">Open this page in <strong>Safari</strong>, tap the <strong>Share</strong> icon, then choose <strong>Add to Home Screen</strong>. It will open full-screen like a real app and remember all your progress offline!</p>' +
+        '</section>';
+    }
 
-      // Compute active streak from today backwards
-      for (let i = daysList.length - 1; i >= 0; i--) {
-        if (daysList[i].totalDone > 0) streak++;
-        else if (i < daysList.length - 1) break;
-      }
-
-      const avgPct = Math.round(daysList.reduce((acc, d) => acc + d.pct, 0) / 7);
-
-      return `
-        <section class="rounded-[28px] bg-white border border-sage shadow-sm p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-lg font-extrabold text-charcoal">Weekly Rhythm</h2>
-              <p class="text-xs font-medium text-charcoal/60">Last 7 days on the court</p>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-ball/35 text-charcoal text-xs font-extrabold">
-              ${streak}d Streak 🔥
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-sage/60 p-3.5 text-center">
-              <p class="text-2xl font-black text-tealcourt">${totalWeeklyTaps}</p>
-              <p class="text-[11px] font-bold text-charcoal/70">Weekly Taps</p>
-            </div>
-            <div class="rounded-2xl bg-cream border border-sage p-3.5 text-center">
-              <p class="text-2xl font-black text-peach">${avgPct}%</p>
-              <p class="text-[11px] font-bold text-charcoal/70">Daily Average</p>
-            </div>
-          </div>
-
-          <!-- 7-Day Bar Chart -->
-          <div class="pt-3">
-            <div class="grid grid-cols-7 gap-2 items-end h-44 px-1">
-              ${daysList.map(d => `
-                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
-                  <span class="text-[10px] font-bold ${d.pct >= 80 ? 'text-tealcourt' : 'text-charcoal/40'}">
-                    ${d.pct >= 80 ? '★' : d.pct > 0 ? `${d.pct}%` : ''}
-                  </span>
-                  <div class="w-full max-w-[32px] h-28 bg-cream rounded-full overflow-hidden flex items-end border border-sage">
-                    <div class="bar-fill w-full rounded-full ${d.pct >= 80 ? 'bg-gradient-to-t from-tealcourt to-ballbright' : d.pct > 0 ? 'bg-tealcourt/70' : 'bg-transparent'}" style="height: ${Math.max(d.pct, d.totalDone > 0 ? 10 : 0)}%;"></div>
-                  </div>
-                  <span class="text-[11px] font-bold ${d.isToday ? 'text-tealcourt' : 'text-charcoal/60'}">${d.label}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </section>
-
-        <!-- Install on iPhone Guide -->
-        <section class="rounded-[24px] bg-gradient-to-br from-sage to-white border border-tealcourt/20 p-4 space-y-2">
-          <div class="flex items-center gap-2">
-            <span class="text-lg">📱</span>
-            <h3 class="text-sm font-extrabold text-charcoal">Add to iPhone Home Screen</h3>
-          </div>
-          <p class="text-xs text-charcoal/75 leading-relaxed">
-            Open this page in <strong>Safari</strong>, tap the <strong>Share</strong> icon, then choose <strong>Add to Home Screen</strong>. It will open full-screen like a real app and remember all your progress offline!
-          </p>
-        </section>
-      `;
+    function bindSummaryEvents() {
+      document.querySelectorAll('.summary-mode-btn').forEach(b => b.addEventListener('click', () => {
+        summaryMode = b.dataset.summaryMode;
+        summaryOpenDay = null;
+        render();
+      }));
+      document.querySelectorAll('.summary-nav').forEach(b => b.addEventListener('click', () => {
+        const a = b.dataset.summaryNav;
+        if (a === 'week-prev') summaryWeekOffset--;
+        if (a === 'week-next' && summaryWeekOffset < 0) summaryWeekOffset++;
+        if (a === 'month-prev') summaryMonthOffset--;
+        if (a === 'month-next' && summaryMonthOffset < 0) summaryMonthOffset++;
+        summaryOpenDay = null;
+        render();
+      }));
+      document.querySelectorAll('.summary-day-btn').forEach(b => b.addEventListener('click', () => {
+        const k = b.dataset.summaryDay;
+        summaryOpenDay = summaryOpenDay === k ? null : k;
+        render();
+      }));
     }
 
     function renderNetflixView() {
@@ -1465,7 +1857,7 @@
           <div class="flex items-center justify-between px-1">
             <div>
               <h2 class="text-lg font-extrabold text-charcoal">Netflix Tracker</h2>
-              <p class="text-xs font-medium text-charcoal/60">Log an episode to make Mom cheer! ⭐</p>
+              <p class="text-xs font-medium text-charcoal/60">Log an episode to make Mama cheer! ⭐</p>
             </div>
             <button id="openShowModalBtn" class="px-3.5 py-2 rounded-2xl bg-tealcourt text-white text-xs font-bold shadow-sm tap-spring">
               + Add Show

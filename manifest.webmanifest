@@ -1,6 +1,6 @@
 {
-  "name": "Daily Glow",
-  "short_name": "Daily Glow",
+  "name": "Mama's Diary",
+  "short_name": "Mama's Diary",
   "description": "A warm daily companion for mindful eating, hydration, gentle goals, and the shows you love.",
   "start_url": "./",
   "scope": "./",
