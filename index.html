@@ -280,7 +280,16 @@
           <h3 class="text-lg font-extrabold text-charcoal">Edit Profile &amp; Targets</h3>
           <button id="closeProfileModal" class="w-8 h-8 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
         </div>
-        <p class="text-xs text-charcoal/70">Update height, weight and activity, then tap <strong>Recalculate Targets</strong> for healthy daily numbers. You can also type your own targets.</p>
+        <p class="text-xs text-charcoal/70">Pick your goal, update height, weight and activity, and your daily targets adjust to match. Tap <strong>Recalculate Targets</strong> anytime, or type your own numbers.</p>
+        <div>
+          <span class="text-[10px] font-bold text-charcoal/60 block mb-1">Your Goal</span>
+          <div id="profileGoalPills" class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-body-goal="lose" class="body-goal-pill tap-spring py-2.5 rounded-2xl text-[11px] font-extrabold border">Lose Weight</button>
+            <button type="button" data-body-goal="maintain" class="body-goal-pill tap-spring py-2.5 rounded-2xl text-[11px] font-extrabold border">Maintain Weight</button>
+            <button type="button" data-body-goal="build" class="body-goal-pill tap-spring py-2.5 rounded-2xl text-[11px] font-extrabold border">Build Muscle</button>
+          </div>
+          <p id="bodyGoalNote" class="mt-1.5 rounded-xl bg-sage/50 px-2.5 py-1.5 text-[10px] font-semibold text-tealdark text-center"></p>
+        </div>
         <div class="grid grid-cols-3 gap-2">
           <label class="block">
             <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Height (ft)</span>
@@ -332,6 +341,7 @@
           </div>
           <div id="dayPlanGoalsList" class="space-y-2"></div>
           <button id="dayPlanAddGoalBtn" type="button" class="mt-2 w-full py-2 rounded-2xl bg-sage/80 border border-tealcourt/25 text-tealdark text-xs font-extrabold tap-spring">+ Add Goal</button>
+          <div id="dayPlanSuggestions" class="mt-2"></div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <label class="block">
@@ -341,6 +351,7 @@
           <label class="block">
             <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">🔥 Calorie target (optional)</span>
             <input id="dayPlanKcalInput" type="number" inputmode="numeric" min="500" max="6000" step="10" placeholder="Profile target" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+            <span id="dayPlanKcalHint" class="block mt-0.5 text-[9px] font-semibold text-charcoal/50 leading-tight"></span>
           </label>
         </div>
         <p id="dayPlanTotalNote" class="rounded-xl bg-sage/50 px-2.5 py-1.5 text-[11px] font-bold text-tealdark text-center"></p>
@@ -617,7 +628,24 @@
     // =========================================================================
     // PROFILE, DAILY TARGETS & PER-DAY GOAL PLANS
     // =========================================================================
-    const DEFAULT_PROFILE = { heightFt: 5, heightIn: 0, weightLbs: 105, activity: 'active' };
+    const DEFAULT_PROFILE = { heightFt: 5, heightIn: 0, weightLbs: 105, activity: 'active', goal: 'maintain' };
+    // Body goals: maintenance calories (existing calibrated model) adjusted per goal.
+    const BODY_GOALS = {
+      lose: { label: 'Lose Weight', short: 'Lose Weight', kcal: 1500 / 1750, note: 'Gentle healthy deficit: about 15% below maintenance (never under 1,200 kcal), with higher protein to protect muscle and tighter carbs & sugar.' },
+      maintain: { label: 'Maintain Weight', short: 'Maintain', kcal: 1, note: 'Balanced maintenance: your usual healthy daily targets.' },
+      build: { label: 'Build Muscle', short: 'Build Muscle', kcal: 1950 / 1750, note: 'Clean lean surplus: about 12% above maintenance, with extra protein and healthy carbs for training energy.' },
+    };
+    const GOAL_SUGGESTIONS = {
+      lose: ['30m Brisk Walk', 'No sugary drinks', 'Light dinner', '10k steps'],
+      maintain: ['15m Stretch / Walk', '10m Mindful Breath', 'Read 10 Pages', 'Tennis practice'],
+      build: ['20m Strength Training', 'Hit protein goal', 'Post-workout stretch', '8h recovery sleep'],
+    };
+    // Green/orange/red ceilings (% of target). Maintain = existing behavior (<=100 / <=120 / >120).
+    const GOAL_THRESHOLDS = {
+      lose: { good: 100, moderate: 110, tight: { good: 90, moderate: 100 } },
+      maintain: { good: 100, moderate: 120 },
+      build: { good: 115, moderate: 130 },
+    };
     const ACTIVITY_LEVELS = {
       light: { label: 'Light', factor: 1.375 },
       moderate: { label: 'Moderate', factor: 1.55 },
@@ -633,6 +661,7 @@
       p.heightIn = Math.min(11, Math.max(0, Math.round(Number(p.heightIn) || 0)));
       p.weightLbs = Math.min(500, Math.max(50, Math.round(Number(p.weightLbs) || 105)));
       if (!ACTIVITY_LEVELS[p.activity]) p.activity = 'active';
+      if (!BODY_GOALS[p.goal]) p.goal = 'maintain'; // older saves had no goal: default to Maintain
       st.profile = p;
       const t = Object.assign({}, DEFAULT_MACRO_TARGETS);
       if (st.macroTargets && typeof st.macroTargets === 'object') {
@@ -645,11 +674,15 @@
     }
 
     function getProfile() { return state.profile || DEFAULT_PROFILE; }
+    function getBodyGoal() { const g = getProfile().goal; return BODY_GOALS[g] ? g : 'maintain'; }
+    function bodyGoalBadge() {
+      return '<div class="flex justify-center"><span class="body-goal-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sage/70 border border-tealcourt/25 text-tealdark text-[10px] font-extrabold">🎯 Goal: ' + BODY_GOALS[getBodyGoal()].label + '</span></div>';
+    }
 
     function profilePillText() {
       const p = getProfile();
       const kcal = (state.macroTargets || DEFAULT_MACRO_TARGETS).calories;
-      return ACTIVITY_LEVELS[p.activity].label + ' ' + p.heightFt + "'" + p.heightIn + '" · ' + fmtNum(p.weightLbs) + ' lbs · ' + fmtNum(kcal) + ' kcal goal';
+      return BODY_GOALS[getBodyGoal()].short + ' · ' + ACTIVITY_LEVELS[p.activity].label + ' ' + p.heightFt + "'" + p.heightIn + '" · ' + fmtNum(p.weightLbs) + ' lbs · ' + fmtNum(kcal) + ' kcal';
     }
 
     // Mifflin-St Jeor (female): BMR = 10*kg + 6.25*cm - 5*age - 161.
@@ -662,7 +695,7 @@
     }
     const REFERENCE_AGE = (mifflinBase(DEFAULT_PROFILE) - DEFAULT_MACRO_TARGETS.calories / ACTIVITY_LEVELS.active.factor) / 5;
 
-    function recommendedTargets(profile) {
+    function maintenanceTargets(profile) {
       const bmr = mifflinBase(profile) - 5 * REFERENCE_AGE;
       const factor = (ACTIVITY_LEVELS[profile.activity] || ACTIVITY_LEVELS.active).factor;
       const raw = bmr * factor;
@@ -675,6 +708,41 @@
         fat: Math.round(DEFAULT_MACRO_TARGETS.fat * ratio),
         sugar: Math.round(DEFAULT_MACRO_TARGETS.sugar * ratio),
         sodium: Math.round(DEFAULT_MACRO_TARGETS.sodium * ratio / 50) * 50,
+      };
+    }
+
+    // Recommended targets for the profile AND its body goal.
+    // Ratios are taken from the reference (Active 5'0", 105 lbs):
+    //   Maintain 1,750 kcal / 95 P / 215 C / 55 F / 35 S / 2,000 Na
+    //   Lose     1,500 kcal / 105 P / 155 C / 48 F / 25 S / 1,900 Na
+    //   Build    1,950 kcal / 115 P / 245 C / 58 F / 38 S / 2,100 Na
+    function recommendedTargets(profile) {
+      const m = maintenanceTargets(profile);
+      const goal = BODY_GOALS[profile.goal] ? profile.goal : 'maintain';
+      if (goal === 'maintain') return m;
+      if (goal === 'lose') {
+        const ideal = Math.round(m.calories * (1500 / 1750) / 10) * 10;
+        const kcal = Math.max(1200, ideal);
+        const k = kcal / ideal; // 1 unless the 1,200 kcal floor kicked in
+        const lbs = profile.weightLbs || DEFAULT_PROFILE.weightLbs;
+        return {
+          calories: kcal,
+          protein: Math.max(Math.round(m.protein * (105 / 95)), Math.round(lbs)),
+          carbs: Math.round(m.carbs * (155 / 215) * k),
+          fat: Math.round(m.fat * (48 / 55) * k),
+          sugar: Math.round(m.sugar * (25 / 35) * k),
+          sodium: Math.round(m.sodium * (1900 / 2000) / 50) * 50,
+        };
+      }
+      const kcal = Math.round(m.calories * (1950 / 1750) / 10) * 10;
+      const lbs = profile.weightLbs || DEFAULT_PROFILE.weightLbs;
+      return {
+        calories: kcal,
+        protein: Math.max(Math.round(m.protein * (115 / 95)), Math.round(lbs * (115 / 105))),
+        carbs: Math.round(m.carbs * (245 / 215)),
+        fat: Math.round(m.fat * (58 / 55)),
+        sugar: Math.round(m.sugar * (38 / 35)),
+        sodium: Math.round(m.sodium * (2100 / 2000) / 50) * 50,
       };
     }
 
@@ -1110,11 +1178,13 @@
     }
 
     // 'good' (<=100%), 'moderate' (101-120%), 'high' (>120%; protein only >160%)
-    function getMacroLevel(key, value, targets = MACRO_TARGETS) {
+    function getMacroLevel(key, value, targets = MACRO_TARGETS, goal = (typeof state !== 'undefined' && state ? getBodyGoal() : 'maintain')) {
       const pct = (value / targets[key]) * 100;
       if (key === 'protein') return pct > 160 ? 'high' : 'good';
-      if (pct > 120) return 'high';
-      if (pct > 100) return 'moderate';
+      const th = GOAL_THRESHOLDS[goal] || GOAL_THRESHOLDS.maintain;
+      const t = (th.tight && (key === 'sugar' || key === 'fat')) ? th.tight : th;
+      if (pct > t.moderate) return 'high';
+      if (pct > t.good) return 'moderate';
       return 'good';
     }
 
@@ -1174,6 +1244,17 @@
       `;
     }
 
+    const GOAL_BALANCED_LINE = {
+      lose: 'Nicely on track for your Lose Weight goal! 🌿',
+      maintain: 'Nicely balanced and fueling your game! 🎾',
+      build: 'Great fueling for your Build Muscle goal! 💪',
+    };
+    const GOAL_HINT = {
+      lose: '🎯 Lose Weight: green up to 100% of calories; sugar & fat stay green up to 90%. Hitting protein is a win!',
+      maintain: '🎯 Maintain Weight: green up to 100%, orange up to 120% of each target.',
+      build: '🎯 Build Muscle: a lean surplus stays green up to 115% of calories; aim to hit your protein target!',
+    };
+
     function renderMacroCard(todayData) {
       const ms = getMacroStatus(todayData);
       const overallStyle = LEVEL_STYLE[ms.overall];
@@ -1181,7 +1262,7 @@
       if (ms.count === 0) statusLine = 'Log what you eat to see your numbers 🍽️';
       else if (ms.overall === 'high') statusLine = `High on ${joinNames(ms.high)} — hydrate & keep the next meal light 💧`;
       else if (ms.overall === 'moderate') statusLine = `${joinNames(ms.moderate)} a little over target — still okay, go easy next 🧡`;
-      else statusLine = 'Nicely balanced and fueling your game! 🎾';
+      else statusLine = GOAL_BALANCED_LINE[getBodyGoal()];
       return `
         <!-- Macro Stats Card -->
         <section id="macroStatsCard" class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
@@ -1205,6 +1286,7 @@
           </div>
 
           <p class="text-center text-[11px] font-bold ${ms.count > 0 ? overallStyle.text : 'text-charcoal/60'}">${statusLine}</p>
+          <p id="macroGoalHint" class="text-center text-[10px] font-semibold text-charcoal/50">${GOAL_HINT[getBodyGoal()]}</p>
 
           <button id="quickLogFoodBtn" class="w-full py-2.5 rounded-2xl bg-tealcourt text-white text-xs font-extrabold shadow-sm tap-spring">
             + Log What You Ate
@@ -1941,6 +2023,7 @@
       const c = compileDays(keys);
       return '<section class="rounded-[28px] bg-white border border-sage shadow-sm p-4 space-y-3">' +
         navRow('week', formatRange(start, addDays(start, 6)), summaryWeekOffset < 8) +
+        bodyGoalBadge() +
         '<div class="grid grid-cols-3 gap-2">' +
           statTile(c.daysLogged + '/7', 'Days logged', 'bg-sage/60') +
           statTile(fmtOrDash(c.avgCalories), 'Avg daily kcal') +
@@ -1998,6 +2081,7 @@
 
       return '<section class="rounded-[28px] bg-white border border-sage shadow-sm p-4 space-y-3">' +
         navRow('month', MONTH_NAMES[m] + ' ' + y, summaryMonthOffset < 3) +
+        bodyGoalBadge() +
         '<div class="grid grid-cols-3 gap-2">' +
           statTile(String(c.daysLogged), 'Active days logged', 'bg-sage/60') +
           statTile(fmtOrDash(c.avgCalories), 'Avg daily kcal') +
@@ -2039,7 +2123,7 @@
             '<span><span class="inline-block w-2 h-2 rounded-full bg-sage border border-tealcourt/40 mr-1"></span>Logged, no food</span>' +
             '<span><span class="inline-block w-1.5 h-1.5 rounded-full bg-tealcourt mr-1"></span>Planned ahead</span>' +
           '</div>' +
-          (summaryOpenDay && keys.includes(summaryOpenDay) ? ((summaryOpenDay > todayKey || (!getDaySummary(summaryOpenDay) && summaryOpenDay >= todayKey)) ? renderMonthlyPlanCard(summaryOpenDay) : renderDayDetail(summaryOpenDay) + (summaryOpenDay === todayKey ? '<button data-plan-day="' + todayKey + '" class="plan-day-btn tap-spring w-full py-2 rounded-xl bg-white border border-tealcourt/40 text-tealdark text-[11px] font-extrabold">' + (getDayPlan(todayKey) ? 'Edit Plan' : 'Plan Today\'s Goals') + '</button>' : '')) : '<p class="text-center text-[11px] font-semibold text-charcoal/50">Tap any day to see its full breakdown, or tap an upcoming day to plan its goals.</p>') +
+          (summaryOpenDay && keys.includes(summaryOpenDay) ? ((summaryOpenDay > todayKey || (!getDaySummary(summaryOpenDay) && summaryOpenDay >= todayKey)) ? renderMonthlyPlanCard(summaryOpenDay) : renderDayDetail(summaryOpenDay) + (summaryOpenDay === todayKey ? '<button data-plan-day="' + todayKey + '" class="plan-day-btn tap-spring w-full py-2 rounded-xl bg-white border border-tealcourt/40 text-tealdark text-[11px] font-extrabold">' + (getDayPlan(todayKey) ? 'Edit Plan' : 'Plan Today\'s Goals') + '</button>' : '')) : '<p class="text-center text-[11px] font-semibold text-charcoal/50">Tap any day to see its full breakdown, or tap a future day to plan its goals.</p>') +
         '</section>';
     }
 
@@ -2267,6 +2351,15 @@
       });
     }
 
+    function renderProfileGoalPills() {
+      const g = BODY_GOALS[profileDraft.profile.goal] ? profileDraft.profile.goal : 'maintain';
+      document.querySelectorAll('.body-goal-pill').forEach(b => {
+        const on = b.dataset.bodyGoal === g;
+        b.className = 'body-goal-pill tap-spring py-2.5 rounded-2xl text-[11px] font-extrabold border ' + (on ? 'bg-tealcourt text-white border-tealcourt shadow-sm' : 'bg-cream text-charcoal/70 border-sage');
+      });
+      document.getElementById('bodyGoalNote').textContent = BODY_GOALS[g].note;
+    }
+
     function renderProfileTargetFields() {
       const box = document.getElementById('profileTargetFields');
       box.innerHTML = MACRO_KEYS.map(k => `
@@ -2296,6 +2389,7 @@
       document.getElementById('profileWeightInput').value = profileDraft.profile.weightLbs;
       document.getElementById('recalcNote').classList.add('hidden');
       renderProfileActivityPills();
+      renderProfileGoalPills();
       renderProfileTargetFields();
       document.getElementById('profileModal').classList.remove('hidden');
     }
@@ -2309,13 +2403,23 @@
         profileDraft.profile.activity = b.dataset.activity;
         renderProfileActivityPills();
       }));
+      document.querySelectorAll('.body-goal-pill').forEach(b => b.addEventListener('click', () => {
+        readProfileInputs();
+        profileDraft.profile.goal = b.dataset.bodyGoal;
+        profileDraft.targets = recommendedTargets(profileDraft.profile);
+        renderProfileGoalPills();
+        renderProfileTargetFields();
+        const note = document.getElementById('recalcNote');
+        note.textContent = BODY_GOALS[profileDraft.profile.goal].label + ' targets: ' + fmtNum(profileDraft.targets.calories) + ' kcal · ' + profileDraft.targets.protein + 'g protein';
+        note.classList.remove('hidden');
+      }));
       document.getElementById('recalcTargetsBtn').addEventListener('click', () => {
         readProfileInputs();
         profileDraft.targets = recommendedTargets(profileDraft.profile);
         renderProfileTargetFields();
         const p = profileDraft.profile;
         const note = document.getElementById('recalcNote');
-        note.textContent = 'Recommended for ' + ACTIVITY_LEVELS[p.activity].label + ' ' + p.heightFt + "'" + p.heightIn + '" · ' + p.weightLbs + ' lbs: ' + fmtNum(profileDraft.targets.calories) + ' kcal';
+        note.textContent = 'Recommended for ' + BODY_GOALS[BODY_GOALS[p.goal] ? p.goal : 'maintain'].label + ' · ' + ACTIVITY_LEVELS[p.activity].label + ' ' + p.heightFt + "'" + p.heightIn + '" · ' + p.weightLbs + ' lbs: ' + fmtNum(profileDraft.targets.calories) + ' kcal';
         note.classList.remove('hidden');
       });
       document.getElementById('resetProfileBtn').addEventListener('click', () => {
@@ -2325,6 +2429,7 @@
         document.getElementById('profileWeightInput').value = DEFAULT_PROFILE.weightLbs;
         document.getElementById('recalcNote').classList.add('hidden');
         renderProfileActivityPills();
+        renderProfileGoalPills();
         renderProfileTargetFields();
       });
       document.getElementById('saveProfileBtn').addEventListener('click', () => {
@@ -2358,6 +2463,7 @@
         </div>`).join('');
       list.querySelectorAll('.plan-goal-input').forEach(inp => inp.addEventListener('input', () => {
         dayPlanDraft.goals[Number(inp.dataset.planGoal)] = inp.value;
+        renderDayPlanSuggestions();
       }));
       list.querySelectorAll('.plan-remove-btn').forEach(b => b.addEventListener('click', () => {
         if (dayPlanDraft.goals.length <= 1) { showToast('Keep at least 1 goal'); return; }
@@ -2366,7 +2472,30 @@
       }));
       const addBtn = document.getElementById('dayPlanAddGoalBtn');
       addBtn.classList.toggle('hidden', dayPlanDraft.goals.length >= MAX_PLAN_GOALS);
+      renderDayPlanSuggestions();
       updateDayPlanNote();
+    }
+
+    function renderDayPlanSuggestions() {
+      const box = document.getElementById('dayPlanSuggestions');
+      if (!box) return;
+      const goal = getBodyGoal();
+      const filled = dayPlanDraft.goals.map(g => String(g).trim()).filter(Boolean);
+      const have = new Set(filled.map(g => g.toLowerCase()));
+      const ideas = GOAL_SUGGESTIONS[goal].filter(g => !have.has(g.toLowerCase()));
+      if (filled.length >= MAX_PLAN_GOALS || !ideas.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = '<p class="text-[10px] font-bold text-charcoal/55 mb-1">💡 Ideas for ' + BODY_GOALS[goal].label + ' (tap to add)</p>' +
+        '<div class="flex flex-wrap gap-1.5">' + ideas.map(g => '<button type="button" data-plan-idea="' + escapeHtml(g) + '" class="plan-idea-chip tap-spring px-2.5 py-1 rounded-full bg-white border border-tealcourt/35 text-tealdark text-[10px] font-extrabold">+ ' + escapeHtml(g) + '</button>').join('') + '</div>';
+      box.querySelectorAll('.plan-idea-chip').forEach(b => b.addEventListener('click', () => {
+        const idea = b.dataset.planIdea;
+        const list = dayPlanDraft.goals;
+        if (list.some(g => String(g).trim().toLowerCase() === idea.toLowerCase())) return;
+        const empty = list.findIndex(g => !String(g).trim());
+        if (empty >= 0) list[empty] = idea;
+        else if (list.length < MAX_PLAN_GOALS) list.push(idea);
+        renderDayPlanGoals();
+      }));
     }
 
     function updateDayPlanNote() {
@@ -2389,7 +2518,8 @@
       document.getElementById('dayPlanWaterInput').value = dayPlanDraft.waterTarget;
       const kcalInput = document.getElementById('dayPlanKcalInput');
       kcalInput.value = dayPlanDraft.kcalTarget;
-      kcalInput.placeholder = fmtNum((state.macroTargets || DEFAULT_MACRO_TARGETS).calories) + ' (profile)';
+      kcalInput.placeholder = 'Profile target';
+      document.getElementById('dayPlanKcalHint').textContent = 'Default: ' + fmtNum((state.macroTargets || DEFAULT_MACRO_TARGETS).calories) + ' kcal (' + BODY_GOALS[getBodyGoal()].label + ')';
       renderDayPlanGoals();
       document.getElementById('dayPlanModal').classList.remove('hidden');
     }
@@ -2456,7 +2586,7 @@
       return '<div class="rounded-2xl border ' + (planned ? 'border-tealcourt/40 bg-sage/40' : 'border-sage bg-cream/60') + ' px-3 py-2.5 space-y-1.5">' +
         '<div class="flex items-center justify-between gap-2">' +
           '<span class="text-xs font-extrabold ' + (planned ? 'text-charcoal' : 'text-charcoal/60') + '">' + name + '</span>' +
-          '<div class="flex items-center gap-1.5">' + (planned ? plannedBadge(x.key) : '<span class="text-[10px] font-semibold text-charcoal/45">Upcoming</span>') + planButton(x.key) + '</div>' +
+          '<div class="flex items-center gap-1.5">' + (planned ? plannedBadge(x.key) : '') + planButton(x.key) + '</div>' +
         '</div>' +
         (planned ? plannedGoalsChips(x.key) + (note ? '<p class="text-[10px] font-bold text-tealdark">' + note + '</p>' : '') : '') +
         '</div>';
@@ -2469,7 +2599,7 @@
       const title = d.toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + MONTH_SHORT[d.getMonth()] + ' ' + d.getDate();
       const future = key > getTodayKey();
       return '<div class="rounded-2xl border ' + (planned ? 'border-tealcourt/40 bg-sage/40' : 'border-sage bg-cream/60') + ' p-3 space-y-2">' +
-        '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-charcoal">' + title + (key === getTodayKey() ? ' · Today' : '') + '</span>' + (planned ? plannedBadge(key) : '<span class="text-[10px] font-semibold text-charcoal/45">' + (future ? 'Upcoming' : 'Nothing logged') + '</span>') + '</div>' +
+        '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-charcoal">' + title + (key === getTodayKey() ? ' · Today' : '') + '</span>' + (planned ? plannedBadge(key) : (future ? '' : '<span class="text-[10px] font-semibold text-charcoal/45">Nothing logged</span>')) + '</div>' +
         (planned ? plannedGoalsChips(key) + (note ? '<p class="text-[10px] font-bold text-tealdark">' + note + '</p>' : '') : '<p class="text-[11px] font-semibold text-charcoal/55">' + (future ? 'Plan this day\'s goals ahead of time.' : 'Nothing logged on this day yet.') + '</p>') +
         '<button data-plan-day="' + key + '" class="plan-day-btn tap-spring w-full py-2 rounded-xl text-[11px] font-extrabold ' + (planned ? 'bg-white border border-tealcourt/40 text-tealdark' : 'bg-tealcourt text-white shadow-sm') + '">' + (planned ? 'Edit Plan' : (future ? 'Plan Goals for ' + planDateLabel(key) : 'Plan Today\'s Goals')) + '</button>' +
         '</div>';
