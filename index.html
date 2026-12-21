@@ -333,10 +333,74 @@
       .bday-confetti, .bday-sparkle, .bday-cake { animation: none; }
       .bday-sparkle { opacity: 0.8; }
     }
+
+    /* ===== Birthday Mode: full-page confetti ===== */
+    #birthdayConfettiLayer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+    }
+    #birthdayConfettiLayer.hidden { display: none; }
+    .bg-confetti {
+      position: absolute;
+      top: -24px;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform;
+      animation-name: bgConfettiFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    @keyframes bgConfettiFall {
+      0% { transform: translate3d(0, -30px, 0) rotate(0deg); opacity: 0; }
+      6% { opacity: 0.9; }
+      25% { transform: translate3d(14px, 26vh, 0) rotate(160deg); }
+      50% { transform: translate3d(-12px, 52vh, 0) rotate(340deg); }
+      75% { transform: translate3d(12px, 78vh, 0) rotate(520deg); }
+      100% { transform: translate3d(-6px, 106vh, 0) rotate(720deg); opacity: 0.85; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-confetti { animation: none; opacity: 0.7; top: auto; }
+    }
+
+    /* ===== Birthday Mode: locked tracking ===== */
+    .bday-lock-card {
+      border-radius: 18px;
+      padding: 14px 12px;
+      text-align: center;
+      background: linear-gradient(135deg, #FFF4D6 0%, #FFE3EA 55%, #FFF0D2 100%);
+      border: 1.5px solid #F1C46A;
+      color: #7A3E12;
+    }
+    .bday-lock-card .bday-lock-title { font-size: 13px; font-weight: 900; }
+    .bday-lock-card .bday-lock-text { font-size: 11px; font-weight: 700; margin-top: 3px; line-height: 1.4; }
+    html[data-theme="dark"] .bday-lock-card {
+      background: linear-gradient(135deg, #3a2c14 0%, #3d2230 55%, #3a2c14 100%);
+      border-color: #B98A36;
+      color: #FFE7B0;
+    }
+    .bday-locked-btn { opacity: 0.6; cursor: not-allowed; filter: saturate(0.6); }
+    .bday-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #FDE68A, #FBCFE8);
+      color: #9D174D;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .bday-mode-pill { background: linear-gradient(90deg, #6b4f12, #6b2145); color: #FFE7B0; }
   </style>
 </head>
 <body>
   <div id="app" class="app-shell">
+    <!-- Full-page birthday confetti (February 8 only; pointer-events none) -->
+    <div id="birthdayConfettiLayer" class="hidden" aria-hidden="true"></div>
     <!-- Top Header -->
     <header class="px-5 pt-5 pb-3 flex items-center justify-between bg-cream/90 backdrop-blur-md sticky top-0 z-20" style="padding-top: max(20px, var(--safe-top));">
       <div>
@@ -363,7 +427,7 @@
     <!-- Birthday Celebration Banner (February 8 only) -->
     <button id="birthdayBanner" type="button" class="bday-banner hidden tap-spring">
       <span aria-hidden="true" style="font-size:18px;">🎂</span>
-      <span>Happy Birthday, Mama! No goals, no restrictions today — tap to read Kismet's note ❤️</span>
+      <span>Happy Birthday, Mama! No goals, no restrictions today. Tap to read Kismet's note ❤️</span>
     </button>
 
     <!-- Scrollable Content -->
@@ -378,8 +442,8 @@
         <button id="closeBirthdayModal" type="button" aria-label="Close" class="bday-close absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center font-bold tap-spring" style="z-index:3;">✕</button>
         <div class="bday-cake text-5xl pt-2" aria-hidden="true" style="position:relative; z-index:2;">🎂</div>
         <h3 id="birthdayTitle" class="bday-title text-2xl font-black tracking-tight" style="position:relative; z-index:2;">🎂 Happy Birthday, Mama! ❤️</h3>
-        <p class="bday-text text-sm font-semibold leading-relaxed" style="position:relative; z-index:2;">Today is a day to celebrate. No goals, no restrictions — eat as much chocolate and sweets as you desire.</p>
-        <p class="bday-sign text-sm font-extrabold leading-relaxed" style="position:relative; z-index:2;">I love you, Mama, from yours truly — Kismet &lt;3</p>
+        <p class="bday-text text-sm font-semibold leading-relaxed" style="position:relative; z-index:2;">Today is a day to celebrate. No goals, no restrictions. Eat as much chocolate and sweets as you desire.</p>
+        <p class="bday-sign text-sm font-extrabold leading-relaxed" style="position:relative; z-index:2;">I love you, Mama. From yours truly, Kismet &lt;3</p>
         <button id="birthdayCelebrateBtn" type="button" class="bday-btn w-full py-3 rounded-2xl font-extrabold text-sm tap-spring" style="position:relative; z-index:2;">Celebrate Today 🎉</button>
       </div>
     </div>
@@ -853,6 +917,14 @@
     }
 
     function updateAvatarStatusUI() {
+      if (isBirthday() && activeTab === 'today') {
+        syncAvatarSprite(getAvatarState());
+        const bb = document.getElementById('avatarStateBadge');
+        if (bb) { bb.textContent = '🎂 Birthday Girl'; bb.className = 'bday-mode-pill'; }
+        const bn = document.getElementById('avatarNudgeText');
+        if (bn) bn.textContent = 'Happy Birthday, Mama! Today is all about celebrating you! 🎉';
+        return;
+      }
       const mode = getAvatarState();
       const meta = getAvatarMeta(mode);
       syncAvatarSprite(mode);
@@ -1605,6 +1677,7 @@
     }
 
     function openFoodModal(mealId) {
+      if (isBirthday()) { birthdayLockedNotice(); return; }
       foodModalMeal = MEAL_IDS.includes(mealId) ? mealId : suggestMeal();
       foodPreview = null;
       foodPreviewEdited = false;
@@ -1755,6 +1828,7 @@
     }
 
     function saveFoodFromModal() {
+      if (isBirthday()) { birthdayLockedNotice(); return; }
       if (foodTray.length) {
         // include anything still typed in the box; keep manual tweaks if she made them
         const edited = foodPreviewEdited && foodPreview ? { ...foodPreview.totals } : null;
@@ -1842,6 +1916,7 @@
         main.innerHTML = renderTodayView();
         startAvatarLoop();
         bindTodayEvents();
+        applyBirthdayLocks();
       } else if (activeTab === 'weekly') {
         main.innerHTML = renderWeeklyView();
         bindSummaryEvents();
@@ -1870,7 +1945,7 @@
             <span id="avatarStateBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide ${meta.badgeClass}">
               ${meta.badge}
             </span>
-            <span class="text-xs font-extrabold text-tealcourt">
+            <span id="dailyGoalsCount" class="text-xs font-extrabold text-tealcourt">
               ${stats.totalDone} of ${stats.totalMax} daily goals
             </span>
           </div>
@@ -1892,7 +1967,7 @@
           </div>
 
           <!-- Daily Glow 15-Action Progress Bar with Star Milestones -->
-          <div class="mt-3 bg-cream/90 rounded-2xl p-3.5 border border-sage">
+          <div id="goalTrackerBox" class="mt-3 bg-cream/90 rounded-2xl p-3.5 border border-sage">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-extrabold uppercase tracking-wider text-charcoal/80">Goal Tracker Progress</span>
               <span class="text-sm font-black text-tealcourt">${stats.pct}%</span>
@@ -2011,6 +2086,7 @@
     function bindTodayEvents() {
       document.querySelectorAll('.meal-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (isBirthday()) { birthdayLockedNotice(); return; }
           const idx = Number(btn.dataset.mealIdx);
           const todayData = getTodayData();
           todayData.meals[idx].logged = !todayData.meals[idx].logged;
@@ -2035,6 +2111,7 @@
 
       document.querySelectorAll('.remove-food-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (isBirthday()) { birthdayLockedNotice(); return; }
           const todayData = getTodayData();
           const mealId = btn.dataset.removeMeal;
           const list = todayData.mealLogs[mealId] || [];
@@ -2066,6 +2143,7 @@
 
       document.querySelectorAll('.goal-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (isBirthday()) { birthdayLockedNotice(); return; }
           const idx = Number(btn.dataset.goalIdx);
           const todayData = getTodayData();
           todayData.goals[idx].done = !todayData.goals[idx].done;
@@ -2088,6 +2166,7 @@
       const resetBtn = document.getElementById('resetTodayBtn');
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
+          if (isBirthday()) { birthdayLockedNotice(); return; }
           state.days[getTodayKey()] = createEmptyDay(getDayPlan(getTodayKey()));
           celebrationUntil = 0;
           saveState();
@@ -2663,6 +2742,7 @@
     }
 
     function openProfileModal() {
+      if (isBirthday()) { birthdayLockedNotice(); return; }
       profileDraft = { profile: { ...getProfile() }, targets: { ...(state.macroTargets || DEFAULT_MACRO_TARGETS) } };
       document.getElementById('profileFtInput').value = profileDraft.profile.heightFt;
       document.getElementById('profileInInput').value = profileDraft.profile.heightIn;
@@ -2786,6 +2866,7 @@
     }
 
     function openDayPlanModal(key) {
+      if (isBirthday()) { birthdayLockedNotice(); return; }
       dayPlanKey = key;
       const plan = getDayPlan(key);
       let goals;
@@ -3226,6 +3307,82 @@
       if (!seen) openBirthdayModal();
     }
 
+    // =========================================================================
+    // BIRTHDAY MODE: lock tracking + background confetti (February 8 only)
+    // =========================================================================
+    function isBirthday() { return isMomsBirthdayToday(); }
+    function birthdayLockedNotice() { showToast('🎂 Birthday Mode: tracking is paused today!'); }
+    function lockBtn(el) {
+      if (!el) return;
+      el.classList.add('bday-locked-btn');
+      el.setAttribute('aria-disabled', 'true');
+      el.setAttribute('tabindex', '-1');
+    }
+    function lockCard(title, text) {
+      return '<div class="bday-lock-card"><p class="bday-lock-title">' + title + '</p><p class="bday-lock-text">' + text + '</p></div>';
+    }
+    function applyBirthdayLocks() {
+      if (!isBirthday() || activeTab !== 'today') return;
+      const count = document.getElementById('dailyGoalsCount');
+      if (count) { count.outerHTML = '<span id="dailyGoalsCount" class="bday-mode-pill">🎂 Birthday Mode · Goals Paused</span>'; }
+      const badge = document.getElementById('avatarStateBadge');
+      if (badge) { badge.textContent = '🎂 Birthday Girl'; badge.className = 'bday-mode-pill'; }
+      const nudge = document.getElementById('avatarNudgeText');
+      if (nudge) nudge.textContent = 'Happy Birthday, Mama! Today is all about celebrating you! 🎉';
+      const box = document.getElementById('goalTrackerBox');
+      if (box) box.innerHTML = lockCard('🎂 Birthday Mode · Goals Paused', 'No goals today, Mama! Just celebrate!');
+
+      const macro = document.getElementById('macroStatsCard');
+      if (macro) {
+        const edit = document.getElementById('editProfileBtn');
+        if (edit) {
+          lockBtn(edit);
+          const tag = edit.querySelector('span.shrink-0');
+          if (tag) tag.textContent = '🔒 Locked';
+        }
+        [...macro.children].forEach(ch => { if (ch !== macro.firstElementChild && ch !== edit) ch.remove(); });
+        macro.insertAdjacentHTML('beforeend', lockCard('🔒 Locked for Your Birthday', 'No weight, calorie, or macro tracking today. Enjoy every bite!'));
+      }
+
+      const mealCards = document.querySelectorAll('.meal-card');
+      if (mealCards.length) {
+        document.querySelectorAll('.meal-btn, .meal-open-btn, .remove-food-btn').forEach(lockBtn);
+        const list = mealCards[0].parentElement;
+        list.insertAdjacentHTML('beforebegin', lockCard('🔒 Meal &amp; calorie logging is off for your birthday!', 'Eat as much chocolate and sweets as you desire. 🍫🍰'));
+      }
+
+      const goalBtns = document.querySelectorAll('.goal-btn');
+      if (goalBtns.length) {
+        goalBtns.forEach(lockBtn);
+        const editGoals = document.getElementById('openGoalModalBtn');
+        lockBtn(editGoals);
+        goalBtns[0].parentElement.insertAdjacentHTML('beforebegin', lockCard('🔒 Daily goals are paused today!', 'No goals, no restrictions. Just enjoy your day! 💖'));
+      }
+      const reset = document.getElementById('resetTodayBtn');
+      if (reset) { const wrap = reset.parentElement; if (wrap) wrap.remove(); }
+    }
+    function buildBackgroundConfetti() {
+      const layer = document.getElementById('birthdayConfettiLayer');
+      if (!layer) return;
+      if (!isBirthday()) { layer.classList.add('hidden'); layer.innerHTML = ''; return; }
+      if (!layer.childElementCount) {
+        const colors = ['#F9A8D4', '#FBBF24', '#2DD4BF', '#FB7185', '#C4B5FD', '#F472B6', '#FCD34D', '#5EEAD4'];
+        let html = '';
+        const n = 32;
+        for (let i = 0; i < n; i++) {
+          const left = ((i * 31) % 100) + ((i % 3) * 0.7);
+          const dur = 7 + (i % 6) * 1.1;
+          const delay = -((i * 0.83) % 9);
+          const w = 6 + (i % 3) * 2;
+          const h = (i % 4 === 0) ? w : w + 5;
+          const radius = (i % 3 === 0) ? '50%' : '2px';
+          html += '<span class="bg-confetti" style="left:' + left.toFixed(1) + '%;width:' + w + 'px;height:' + h + 'px;border-radius:' + radius + ';background:' + colors[i % colors.length] + ';animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + delay.toFixed(2) + 's;"></span>';
+        }
+        layer.innerHTML = html;
+      }
+      layer.classList.remove('hidden');
+    }
+
     // Initial render
     window.addEventListener('load', () => {
       updateChristmasGreeting();
@@ -3235,6 +3392,7 @@
       initReminders();
       initTheme();
       initBirthday();
+      buildBackgroundConfetti();
     });
   </script>
 </body>
