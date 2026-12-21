@@ -2,7 +2,6 @@
   "name": "Mama, Goal tracker",
   "short_name": "Mama, Goal tracker",
   "description": "A warm daily companion for mindful eating, hydration, gentle goals, and the shows you love.",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
