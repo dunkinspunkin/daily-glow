@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Mama's Diary</title>
+  <title>Mama, Goal tracker</title>
 
   <!-- iPhone PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Mama's Diary" />
+  <meta name="apple-mobile-web-app-title" content="Mama, Goal tracker" />
   <meta name="theme-color" content="#FDFBF7" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
+  <link rel="icon" type="image/png" href="./favicon.png?v=2" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -136,7 +136,7 @@
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-ball ring-2 ring-tealcourt/30"></span>
           <p class="text-[11px] font-bold uppercase tracking-wider text-tealcourt">Merry Christmas, Mama 🎄</p>
         </div>
-        <h1 class="text-xl font-extrabold text-charcoal tracking-tight">Mama's Diary</h1>
+        <h1 class="text-xl font-extrabold text-charcoal tracking-tight">Mama, Goal tracker</h1>
       </div>
       <div id="headerDateBadge" class="px-3 py-1.5 rounded-full bg-sage text-tealdark text-xs font-bold">
         Today
@@ -408,10 +408,9 @@
       if (getMacroStatus(getTodayData()).overall === 'high') return 'sad';
       if (Date.now() < celebrationUntil) return 'happy';
       const { pct } = getDayStats(getTodayData());
-      if (pct === 0) return getMacroStatus(getTodayData()).count > 0 ? 'serve' : 'sad';
-      if (pct < 40) return 'serve';
-      if (pct < 80) return 'neutral';
-      return 'happy';
+      if (pct >= 100) return 'happy';
+      if (pct >= 50) return 'proud';
+      return 'neutral';
     }
 
     function getAvatarMeta(mode) {
@@ -428,21 +427,21 @@
       switch (mode) {
         case 'sad':
           return {
-            badge: 'Warming Up',
+            badge: 'Take It Easy',
             badgeClass: 'bg-peach/20 text-[#B85D1E]',
             nudge: 'Ready to start your day? You’ve got this! 💛',
           };
-        case 'serve':
+        case 'proud':
           return {
-            badge: 'Idle Serve',
+            badge: 'Proud of You! 🌟',
             badgeClass: 'bg-ball/35 text-charcoal',
-            nudge: 'Great start! Keep tossing those wins! 🎾',
+            nudge: 'Look at you go, Mama! So proud of your progress! 🌟',
           };
         case 'neutral':
           return {
             badge: 'Steady Rally',
             badgeClass: 'bg-sage text-tealdark',
-            nudge: 'Awesome rhythm, Mama! Almost at 80%! 💪',
+            nudge: 'Ready for a great day, Mama? Log your meals and goals! 🎾',
           };
         case 'happy':
           return {
@@ -457,12 +456,12 @@
     // 24FPS ANIMATED WEBP TENNIS AVATAR RENDERER
     // =========================================================================
     const AVATAR_SRCS = {
-      sad: './avatars/avatar-sad.webp',
-      serve: './avatars/avatar-serve.webp',
-      neutral: './avatars/avatar-neutral.webp',
-      happy: './avatars/avatar-happy.webp',
+      sad: './avatars/chibi-sad.webp',
+      proud: './avatars/chibi-proud.webp',
+      neutral: './avatars/chibi-neutral.webp',
+      happy: './avatars/chibi-happy.webp',
     };
-    const AVATAR_MODES = ['sad', 'serve', 'neutral', 'happy'];
+    const AVATAR_MODES = ['sad', 'proud', 'neutral', 'happy'];
 
     // Preload all 4 transparent 24fps WebPs on mount so state switches are instant
     AVATAR_MODES.forEach(m => {
@@ -1317,7 +1316,7 @@
                   data-avatar-mode="${m}"
                   src="${AVATAR_SRCS[m]}"
                   alt="Mama tennis avatar (${m})"
-                  class="absolute inset-3 w-[calc(100%-1.5rem)] h-[calc(100%-1.5rem)] object-contain transition-all duration-200 pointer-events-none ${m === mode ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}"
+                  class="absolute inset-0 m-auto w-48 h-48 max-w-[calc(100%-1.5rem)] max-h-[calc(100%-1.5rem)] object-contain pixel-canvas transition-all duration-200 pointer-events-none ${m === mode ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}"
                 />
               `).join('')}
             </div>
@@ -1329,7 +1328,7 @@
           <!-- Daily Glow 15-Action Progress Bar with Star Milestones -->
           <div class="mt-3 bg-cream/90 rounded-2xl p-3.5 border border-sage">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-charcoal/80">Mama's Diary Progress</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-charcoal/80">Goal Tracker Progress</span>
               <span class="text-sm font-black text-tealcourt">${stats.pct}%</span>
             </div>
 
