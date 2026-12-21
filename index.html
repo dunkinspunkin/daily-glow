@@ -132,9 +132,9 @@
     <!-- Top Header -->
     <header class="px-5 pt-5 pb-3 flex items-center justify-between bg-cream/90 backdrop-blur-md sticky top-0 z-20" style="padding-top: max(20px, var(--safe-top));">
       <div>
-        <div class="flex items-center gap-1.5">
+        <div id="christmasGreeting" class="hidden flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-ball ring-2 ring-tealcourt/30"></span>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-tealcourt">Merry Christmas, Mama 🎄</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-tealcourt">MERRY CHRISTMAS, MAMA ❤️</p>
         </div>
         <h1 class="text-xl font-extrabold text-charcoal tracking-tight">Mama, Goal tracker</h1>
       </div>
@@ -553,7 +553,7 @@
     const AVATAR_SRCS = {
       sad: './avatars/chibi-sad.webp',
       proud: './avatars/chibi-proud.webp',
-      neutral: './avatars/chibi-neutral.webp?v=4',
+      neutral: './avatars/chibi-neutral.webp?v=5',
       happy: './avatars/chibi-happy.webp',
     };
     const AVATAR_MODES = ['sad', 'proud', 'neutral', 'happy'];
@@ -1930,7 +1930,7 @@
       const d = dateOfKey(key);
       const title = d.toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + MONTH_SHORT[d.getMonth()] + ' ' + d.getDate();
       if (!sum) {
-        return '<div class="rounded-2xl bg-cream border border-sage p-3 text-center text-[11px] font-semibold text-charcoal/55">' + title + ': nothing logged on this day yet.</div>';
+        return '<div class="rounded-2xl bg-cream border border-sage p-3 text-center text-[11px] font-semibold text-charcoal/55">' + title + '</div>';
       }
       const day = sum.day;
       const mealsHtml = MEAL_IDS.map(id => {
@@ -1996,7 +1996,6 @@
         return '<div class="rounded-2xl border border-sage bg-cream/60 px-3 py-2.5 flex items-center justify-between">' +
           '<span class="text-xs font-extrabold ' + (x.key === todayKey ? 'text-tealcourt' : 'text-charcoal/55') + '">' + name + (x.key === todayKey ? ' · Today' : '') + '</span>' +
           '<div class="flex items-center gap-1.5">' +
-          '<span class="text-[10px] font-semibold text-charcoal/45">Nothing logged</span>' +
           (x.key === todayKey ? planButton(x.key, getDayPlan(x.key) ? 'Edit Plan' : 'Plan Today') : '') +
           '</div></div>';
       }
@@ -2134,8 +2133,30 @@
       return toggle + (summaryMode === 'monthly' ? renderMonthlySummary() : renderWeeklySummary()) + renderInstallGuide();
     }
 
+    function isInstalledStandalone() {
+      return window.navigator.standalone === true ||
+        (window.matchMedia && (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches
+        ));
+    }
+
+    function updateInstallHomeScreenCard() {
+      const card = document.getElementById('installHomeScreenCard');
+      if (card) card.classList.toggle('hidden', isInstalledStandalone());
+    }
+
+    function watchInstallDisplayMode() {
+      if (!window.matchMedia) return;
+      ['(display-mode: standalone)', '(display-mode: fullscreen)'].forEach(q => {
+        const mq = window.matchMedia(q);
+        if (mq.addEventListener) mq.addEventListener('change', updateInstallHomeScreenCard);
+        else if (mq.addListener) mq.addListener(updateInstallHomeScreenCard);
+      });
+    }
+
     function renderInstallGuide() {
-      return '<section class="rounded-[24px] bg-gradient-to-br from-sage to-white border border-tealcourt/20 p-4 space-y-2">' +
+      return '<section id="installHomeScreenCard" class="rounded-[24px] bg-gradient-to-br from-sage to-white border border-tealcourt/20 p-4 space-y-2' + (isInstalledStandalone() ? ' hidden' : '') + '">' +
           '<div class="flex items-center gap-2"><span class="text-lg">📱</span><h3 class="text-sm font-extrabold text-charcoal">Add to iPhone Home Screen</h3></div>' +
           '<p class="text-xs text-charcoal/75 leading-relaxed">Open this page in <strong>Safari</strong>, tap the <strong>Share</strong> icon, then choose <strong>Add to Home Screen</strong>. It will open full-screen like a real app and remember all your progress offline!</p>' +
         '</section>';
@@ -2599,8 +2620,8 @@
       const title = d.toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + MONTH_SHORT[d.getMonth()] + ' ' + d.getDate();
       const future = key > getTodayKey();
       return '<div class="rounded-2xl border ' + (planned ? 'border-tealcourt/40 bg-sage/40' : 'border-sage bg-cream/60') + ' p-3 space-y-2">' +
-        '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-charcoal">' + title + (key === getTodayKey() ? ' · Today' : '') + '</span>' + (planned ? plannedBadge(key) : (future ? '' : '<span class="text-[10px] font-semibold text-charcoal/45">Nothing logged</span>')) + '</div>' +
-        (planned ? plannedGoalsChips(key) + (note ? '<p class="text-[10px] font-bold text-tealdark">' + note + '</p>' : '') : '<p class="text-[11px] font-semibold text-charcoal/55">' + (future ? 'Plan this day\'s goals ahead of time.' : 'Nothing logged on this day yet.') + '</p>') +
+        '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-charcoal">' + title + (key === getTodayKey() ? ' · Today' : '') + '</span>' + (planned ? plannedBadge(key) : '') + '</div>' +
+        (planned ? plannedGoalsChips(key) + (note ? '<p class="text-[10px] font-bold text-tealdark">' + note + '</p>' : '') : (future ? '<p class="text-[11px] font-semibold text-charcoal/55">Plan this day\'s goals ahead of time.</p>' : '')) +
         '<button data-plan-day="' + key + '" class="plan-day-btn tap-spring w-full py-2 rounded-xl text-[11px] font-extrabold ' + (planned ? 'bg-white border border-tealcourt/40 text-tealdark' : 'bg-tealcourt text-white shadow-sm') + '">' + (planned ? 'Edit Plan' : (future ? 'Plan Goals for ' + planDateLabel(key) : 'Plan Today\'s Goals')) + '</button>' +
         '</div>';
     }
@@ -2612,9 +2633,21 @@
       }));
     }
 
+    function updateChristmasGreeting() {
+      const el = document.getElementById('christmasGreeting');
+      if (!el) return;
+      const now = new Date();
+      const isChristmas = now.getMonth() === 11 && now.getDate() === 25;
+      el.classList.toggle('hidden', !isChristmas);
+      el.classList.toggle('flex', isChristmas);
+    }
+
     // Initial render
     window.addEventListener('load', () => {
+      updateChristmasGreeting();
+      watchInstallDisplayMode();
       render();
+      updateInstallHomeScreenCard();
     });
   </script>
 </body>
