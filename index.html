@@ -273,6 +273,83 @@
         </button>
       </div>
     </div>
+    <!-- Edit Profile & Targets Modal -->
+    <div id="profileModal" class="hidden fixed inset-0 bg-charcoal/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-[400px] max-h-[92vh] overflow-y-auto no-scrollbar bg-white rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-charcoal">Edit Profile &amp; Targets</h3>
+          <button id="closeProfileModal" class="w-8 h-8 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
+        </div>
+        <p class="text-xs text-charcoal/70">Update height, weight and activity, then tap <strong>Recalculate Targets</strong> for healthy daily numbers. You can also type your own targets.</p>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="block">
+            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Height (ft)</span>
+            <input id="profileFtInput" type="number" inputmode="numeric" min="3" max="7" step="1" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          </label>
+          <label class="block">
+            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Height (in)</span>
+            <input id="profileInInput" type="number" inputmode="numeric" min="0" max="11" step="1" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          </label>
+          <label class="block">
+            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Weight (lbs)</span>
+            <input id="profileWeightInput" type="number" inputmode="decimal" min="50" max="500" step="1" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          </label>
+        </div>
+        <div>
+          <span class="text-[10px] font-bold text-charcoal/60 block mb-1">Activity Level</span>
+          <div id="profileActivityPills" class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-activity="light" class="activity-pill tap-spring py-2 rounded-full text-[10px] font-extrabold border">Light</button>
+            <button type="button" data-activity="moderate" class="activity-pill tap-spring py-2 rounded-full text-[10px] font-extrabold border">Moderate</button>
+            <button type="button" data-activity="active" class="activity-pill tap-spring py-2 rounded-full text-[10px] font-extrabold border">Active</button>
+            <button type="button" data-activity="veryActive" class="activity-pill tap-spring py-2 rounded-full text-[10px] font-extrabold border">Very Active</button>
+          </div>
+        </div>
+        <button id="recalcTargetsBtn" type="button" class="w-full py-2.5 rounded-2xl bg-sage border border-tealcourt/30 text-tealdark text-xs font-extrabold tap-spring">↻ Recalculate Targets</button>
+        <p id="recalcNote" class="hidden text-[10px] font-semibold text-tealdark text-center"></p>
+        <div class="rounded-2xl bg-cream/80 border border-sage p-3 space-y-2">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-charcoal/60">Daily targets</p>
+          <div class="grid grid-cols-3 gap-2" id="profileTargetFields"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="resetProfileBtn" type="button" class="py-3 rounded-2xl bg-cream border border-sage text-charcoal/70 font-bold text-xs tap-spring">Reset to Default</button>
+          <button id="saveProfileBtn" type="button" class="py-3 rounded-2xl bg-tealcourt text-white font-bold text-sm shadow-md tap-spring">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan Goals for a Day Modal -->
+    <div id="dayPlanModal" class="hidden fixed inset-0 bg-charcoal/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-[400px] max-h-[92vh] overflow-y-auto no-scrollbar bg-white rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="dayPlanTitle" class="text-lg font-extrabold text-charcoal">Plan Goals</h3>
+          <button id="closeDayPlanModal" class="w-8 h-8 shrink-0 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
+        </div>
+        <p class="text-xs text-charcoal/70">Choose the Daily Goals for this day. On that day, the Goal Tracker adjusts to this plan automatically.</p>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-bold text-charcoal/60">Daily Goals (1–6)</span>
+            <span id="dayPlanGoalCount" class="text-[10px] font-bold text-charcoal/45"></span>
+          </div>
+          <div id="dayPlanGoalsList" class="space-y-2"></div>
+          <button id="dayPlanAddGoalBtn" type="button" class="mt-2 w-full py-2 rounded-2xl bg-sage/80 border border-tealcourt/25 text-tealdark text-xs font-extrabold tap-spring">+ Add Goal</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block">
+            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">💧 Water glasses goal (4–16)</span>
+            <input id="dayPlanWaterInput" type="number" inputmode="numeric" min="4" max="16" step="1" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          </label>
+          <label class="block">
+            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">🔥 Calorie target (optional)</span>
+            <input id="dayPlanKcalInput" type="number" inputmode="numeric" min="500" max="6000" step="10" placeholder="Profile target" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          </label>
+        </div>
+        <p id="dayPlanTotalNote" class="rounded-xl bg-sage/50 px-2.5 py-1.5 text-[11px] font-bold text-tealdark text-center"></p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="resetDayPlanBtn" type="button" class="py-3 rounded-2xl bg-cream border border-sage text-charcoal/70 font-bold text-xs tap-spring">Reset to Default</button>
+          <button id="saveDayPlanBtn" type="button" class="py-3 rounded-2xl bg-tealcourt text-white font-bold text-sm shadow-md tap-spring">Save Day Plan</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -315,11 +392,12 @@
       { id: 's4', title: 'Emily in Paris', season: 4, watched: 0, total: 10, status: 'watchlist' },
     ];
 
-    function createEmptyDay() {
+    function createEmptyDay(plan) {
+      const planned = plan && Array.isArray(plan.goals) ? plan.goals.map(g => String(g).trim()).filter(Boolean) : [];
       return {
         meals: JSON.parse(JSON.stringify(DEFAULT_MEALS)),
-        water: 0, // out of 8
-        goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
+        water: 0, // out of the day's water goal (8 by default)
+        goals: planned.length ? goalsFromLabels(planned, []) : JSON.parse(JSON.stringify(DEFAULT_GOALS)),
         mealLogs: { breakfast: [], lunch: [], dinner: [], snacks: [] },
       };
     }
@@ -331,9 +409,10 @@
           const parsed = JSON.parse(raw);
           if (!parsed.days) parsed.days = {};
           if (!parsed.shows) parsed.shows = DEFAULT_SHOWS;
+          normalizeProfileTargets(parsed); // adds profile / macroTargets / dayPlans for older saves
           const today = getTodayKey();
           if (!parsed.days[today]) {
-            parsed.days[today] = createEmptyDay();
+            parsed.days[today] = createEmptyDay(parsed.dayPlans[today]);
           }
           Object.values(parsed.days).forEach(d => ensureMealLogs(d));
           return parsed;
@@ -347,13 +426,13 @@
       // Fresh start: no sample history — summaries only show days Mama really logged.
       days[today] = createEmptyDay();
 
-      return {
+      return normalizeProfileTargets({
         days,
         shows: DEFAULT_SHOWS,
-      };
+      });
     }
 
-    let state = loadState();
+    let state; // loaded after profile/target helpers below are initialized
     let activeTab = 'today';
     let netflixFilter = 'watching';
     let celebrationUntil = 0; // timestamp ms
@@ -370,19 +449,24 @@
     function getTodayData() {
       const key = getTodayKey();
       if (!state.days[key]) {
-        state.days[key] = createEmptyDay();
+        state.days[key] = createEmptyDay(getDayPlan(key));
       }
+      applyPlanToDay(key);
       return ensureMealLogs(state.days[key]);
     }
 
-    function getDayStats(dayData) {
+    function getDayStats(dayData, key = getTodayKey()) {
+      const mealsTotal = 4;
+      const waterTarget = getWaterTarget(key);
+      const goalsList = Array.isArray(dayData.goals) && dayData.goals.length ? dayData.goals : DEFAULT_GOALS;
+      const goalsTotal = goalsList.length;
       const mealsDone = (dayData.meals || []).filter(m => m.logged).length;
-      const waterDone = Math.min(8, Math.max(0, dayData.water || 0));
-      const goalsDone = (dayData.goals || []).filter(g => g.done).length;
+      const waterDone = Math.min(waterTarget, Math.max(0, dayData.water || 0));
+      const goalsDone = goalsList.filter(g => g.done).length;
       const totalDone = mealsDone + waterDone + goalsDone;
-      const totalMax = 15;
-      const pct = Math.round((totalDone / totalMax) * 100);
-      return { mealsDone, waterDone, goalsDone, totalDone, totalMax, pct, tapsLeft: totalMax - totalDone };
+      const totalMax = mealsTotal + waterTarget + goalsTotal;
+      const pct = Math.min(100, Math.round((totalDone / totalMax) * 100));
+      return { mealsDone, waterDone, goalsDone, mealsTotal, waterTarget, goalsTotal, totalDone, totalMax, pct, tapsLeft: Math.max(0, totalMax - totalDone) };
     }
 
     function triggerCelebration(msg = 'Nice point! ✨') {
@@ -517,7 +601,9 @@
     // =========================================================================
     // FOOD LOGGING & MACRO STATS (Active athlete: 5'0", 105 lbs)
     // =========================================================================
-    const MACRO_TARGETS = { calories: 1750, protein: 95, carbs: 215, fat: 55, sugar: 35, sodium: 2000 };
+    const DEFAULT_MACRO_TARGETS = { calories: 1750, protein: 95, carbs: 215, fat: 55, sugar: 35, sodium: 2000 };
+    // Live profile targets (from state.macroTargets); per-day calorie overrides applied via getTargetsForDay.
+    var MACRO_TARGETS = { ...DEFAULT_MACRO_TARGETS };
     const MACRO_KEYS = ['calories', 'protein', 'carbs', 'fat', 'sugar', 'sodium'];
     const MACRO_INFO = {
       calories: { label: 'Calories', short: 'kcal', unit: 'kcal' },
@@ -527,6 +613,141 @@
       sugar: { label: 'Sugar', short: 'S', unit: 'g' },
       sodium: { label: 'Sodium', short: 'Na', unit: 'mg' },
     };
+
+    // =========================================================================
+    // PROFILE, DAILY TARGETS & PER-DAY GOAL PLANS
+    // =========================================================================
+    const DEFAULT_PROFILE = { heightFt: 5, heightIn: 0, weightLbs: 105, activity: 'active' };
+    const ACTIVITY_LEVELS = {
+      light: { label: 'Light', factor: 1.375 },
+      moderate: { label: 'Moderate', factor: 1.55 },
+      active: { label: 'Active', factor: 1.725 },
+      veryActive: { label: 'Very Active', factor: 1.87 },
+    };
+    const DEFAULT_WATER_TARGET = 8;
+    const MAX_PLAN_GOALS = 6;
+
+    function normalizeProfileTargets(st) {
+      const p = Object.assign({}, DEFAULT_PROFILE, (st.profile && typeof st.profile === 'object') ? st.profile : {});
+      p.heightFt = Math.min(7, Math.max(3, Math.round(Number(p.heightFt) || 5)));
+      p.heightIn = Math.min(11, Math.max(0, Math.round(Number(p.heightIn) || 0)));
+      p.weightLbs = Math.min(500, Math.max(50, Math.round(Number(p.weightLbs) || 105)));
+      if (!ACTIVITY_LEVELS[p.activity]) p.activity = 'active';
+      st.profile = p;
+      const t = Object.assign({}, DEFAULT_MACRO_TARGETS);
+      if (st.macroTargets && typeof st.macroTargets === 'object') {
+        for (const k of ['calories', 'protein', 'carbs', 'fat', 'sugar', 'sodium']) { const v = Number(st.macroTargets[k]); if (v > 0) t[k] = v; }
+      }
+      st.macroTargets = t;
+      if (!st.dayPlans || typeof st.dayPlans !== 'object' || Array.isArray(st.dayPlans)) st.dayPlans = {};
+      MACRO_TARGETS = { ...t };
+      return st;
+    }
+
+    function getProfile() { return state.profile || DEFAULT_PROFILE; }
+
+    function profilePillText() {
+      const p = getProfile();
+      const kcal = (state.macroTargets || DEFAULT_MACRO_TARGETS).calories;
+      return ACTIVITY_LEVELS[p.activity].label + ' ' + p.heightFt + "'" + p.heightIn + '" · ' + fmtNum(p.weightLbs) + ' lbs · ' + fmtNum(kcal) + ' kcal goal';
+    }
+
+    // Mifflin-St Jeor (female): BMR = 10*kg + 6.25*cm - 5*age - 161.
+    // Age is unknown, so it is solved once from the reference profile (5'0", 105 lbs, Active = 1,750 kcal),
+    // which keeps the reference exact and scales sensibly for other heights, weights and activity levels.
+    function mifflinBase(profile) {
+      const kg = profile.weightLbs * 0.45359237;
+      const cm = (profile.heightFt * 12 + profile.heightIn) * 2.54;
+      return 10 * kg + 6.25 * cm - 161;
+    }
+    const REFERENCE_AGE = (mifflinBase(DEFAULT_PROFILE) - DEFAULT_MACRO_TARGETS.calories / ACTIVITY_LEVELS.active.factor) / 5;
+
+    function recommendedTargets(profile) {
+      const bmr = mifflinBase(profile) - 5 * REFERENCE_AGE;
+      const factor = (ACTIVITY_LEVELS[profile.activity] || ACTIVITY_LEVELS.active).factor;
+      const raw = bmr * factor;
+      const kcal = Math.max(1000, Math.round(raw / 10) * 10);
+      const ratio = kcal / DEFAULT_MACRO_TARGETS.calories;
+      return {
+        calories: kcal,
+        protein: Math.round(DEFAULT_MACRO_TARGETS.protein * ratio),
+        carbs: Math.round(DEFAULT_MACRO_TARGETS.carbs * ratio),
+        fat: Math.round(DEFAULT_MACRO_TARGETS.fat * ratio),
+        sugar: Math.round(DEFAULT_MACRO_TARGETS.sugar * ratio),
+        sodium: Math.round(DEFAULT_MACRO_TARGETS.sodium * ratio / 50) * 50,
+      };
+    }
+
+    function getDayPlan(key) {
+      const p = state.dayPlans && state.dayPlans[key];
+      return p && typeof p === 'object' ? p : null;
+    }
+
+    function getWaterTarget(key) {
+      const p = getDayPlan(key);
+      const v = p ? Math.round(Number(p.waterTarget)) : NaN;
+      return v >= 4 && v <= 16 ? v : DEFAULT_WATER_TARGET;
+    }
+
+    // Profile targets, with that day's calorie override (if planned) applied to calories.
+    function getTargetsForDay(key) {
+      const t = { ...(state.macroTargets || DEFAULT_MACRO_TARGETS) };
+      const p = getDayPlan(key);
+      const k = p ? Number(p.kcalTarget) : NaN;
+      if (k > 0) t.calories = Math.round(k);
+      return t;
+    }
+
+    function defaultGoalLabels() { return DEFAULT_GOALS.map(g => g.label); }
+
+    function goalsFromLabels(labels, prevGoals) {
+      const prev = Array.isArray(prevGoals) ? prevGoals : [];
+      return labels.map((label, i) => {
+        const same = prev.find(g => g && g.label === label);
+        return { id: 'g' + (i + 1), label, done: !!(same && same.done) };
+      });
+    }
+
+    // Make a stored day follow its saved plan (or the defaults once a plan is removed).
+    function applyPlanToDay(key, removedPlan) {
+      const day = state.days[key];
+      if (!day) return;
+      const plan = getDayPlan(key);
+      if (plan && Array.isArray(plan.goals) && plan.goals.length) {
+        const labels = plan.goals.map(g => String(g).trim()).filter(Boolean);
+        const cur = (day.goals || []).map(g => g.label);
+        if (labels.length && (cur.length !== labels.length || cur.some((l, i) => l !== labels[i]))) {
+          day.goals = goalsFromLabels(labels, day.goals);
+        }
+      } else if (removedPlan && Array.isArray(removedPlan.goals)) {
+        const cur = (day.goals || []).map(g => g.label);
+        const planned = removedPlan.goals;
+        if (cur.length === planned.length && cur.every((l, i) => l === planned[i])) {
+          day.goals = goalsFromLabels(defaultGoalLabels(), day.goals);
+        }
+      }
+    }
+
+    function planSummaryText(key) {
+      const p = getDayPlan(key);
+      if (!p) return '';
+      const parts = [];
+      if (getWaterTarget(key) !== DEFAULT_WATER_TARGET) parts.push('💧 ' + getWaterTarget(key) + ' glasses');
+      if (Number(p.kcalTarget) > 0) parts.push('🔥 ' + fmtNum(Number(p.kcalTarget)) + ' kcal target');
+      return parts.join(' · ');
+    }
+
+    function planGoalNames(key) {
+      const p = getDayPlan(key);
+      return p && Array.isArray(p.goals) ? p.goals : [];
+    }
+
+    function planDateLabel(key) {
+      const d = dateOfKey(key);
+      return d.toLocaleDateString('en-US', { weekday: 'short' }) + ', ' + MONTH_SHORT[d.getMonth()] + ' ' + d.getDate();
+    }
+
+    state = loadState();
     const MEAL_IDS = ['breakfast', 'lunch', 'dinner', 'snacks'];
     const MEAL_LABELS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snacks: 'Snacks' };
 
@@ -889,22 +1110,26 @@
     }
 
     // 'good' (<=100%), 'moderate' (101-120%), 'high' (>120%; protein only >160%)
-    function getMacroLevel(key, value) {
-      const pct = (value / MACRO_TARGETS[key]) * 100;
+    function getMacroLevel(key, value, targets = MACRO_TARGETS) {
+      const pct = (value / targets[key]) * 100;
       if (key === 'protein') return pct > 160 ? 'high' : 'good';
       if (pct > 120) return 'high';
       if (pct > 100) return 'moderate';
       return 'good';
     }
 
-    function getMacroStatus(dayData) {
-      const totals = getMacroTotals(dayData || getTodayData());
+    function getMacroStatus(dayData, dayKey) {
+      const dd = dayData || getTodayData();
+      let dk = dayKey;
+      if (!dk) dk = dayData ? Object.keys(state.days).find(k => state.days[k] === dayData) : getTodayKey();
+      const targets = getTargetsForDay(dk || getTodayKey());
+      const totals = getMacroTotals(dd);
       const levels = {};
-      for (const k of MACRO_KEYS) levels[k] = getMacroLevel(k, totals[k]);
+      for (const k of MACRO_KEYS) levels[k] = getMacroLevel(k, totals[k], targets);
       const high = MACRO_KEYS.filter(k => levels[k] === 'high');
       const moderate = MACRO_KEYS.filter(k => levels[k] === 'moderate');
       const overall = high.length ? 'high' : moderate.length ? 'moderate' : 'good';
-      return { totals, levels, high, moderate, overall, count: getAllFoodLogs(dayData || getTodayData()).length };
+      return { totals, levels, high, moderate, overall, count: getAllFoodLogs(dd).length, targets };
     }
 
     function joinNames(list) {
@@ -927,7 +1152,7 @@
     function renderMacroBar(key, totals, levels, hero = false) {
       const lvl = levels[key];
       const st = LEVEL_STYLE[lvl];
-      const target = MACRO_TARGETS[key];
+      const target = getTargetsForDay(getTodayKey())[key];
       const val = totals[key];
       const pct = Math.round((val / target) * 100);
       const info = MACRO_INFO[key];
@@ -965,11 +1190,11 @@
               <span class="w-8 h-8 rounded-xl bg-tealcourt/15 flex items-center justify-center text-base">📊</span>
               <div>
                 <h2 class="text-sm font-extrabold text-charcoal">Macro Stats</h2>
-                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-sage text-tealdark text-[10px] font-bold">Active 5'0" · 105 lbs · 1,750 kcal goal</span>
               </div>
             </div>
             ${ms.count > 0 ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${overallStyle.pill}">${overallStyle.label}</span>` : ''}
           </div>
+          <button id="editProfileBtn" type="button" aria-label="Edit profile and daily targets" class="edit-profile-btn tap-spring inline-flex items-center gap-1.5 max-w-full mt-0 pl-2 pr-1.5 py-0.5 rounded-full bg-sage border border-tealcourt/25 text-tealdark text-[10px] font-bold"><span class="whitespace-nowrap">${escapeHtml(profilePillText())}</span><span class="shrink-0 px-1.5 py-px rounded-full bg-white/80 text-tealcourt text-[9px] font-extrabold">✎ Edit</span></button>
 
           <div class="bg-cream/90 rounded-2xl p-3 border border-sage">
             ${renderMacroBar('calories', ms.totals, ms.levels, true)}
@@ -1007,7 +1232,7 @@
             <ul class="space-y-1">
               ${logs.map(l => `
                 <li class="flex items-center justify-between gap-2 bg-white/80 rounded-xl px-2.5 py-1.5 border border-sage/70">
-                  <span class="text-[11px] font-semibold text-charcoal min-w-0 truncate">${escapeHtml(l.name)} <span class="text-charcoal/55">— ${fmtNum(l.calories)} kcal · ${fmtNum(l.protein)}g P</span></span>
+                  <span class="text-[11px] font-semibold text-charcoal min-w-0 truncate">${escapeHtml(l.name)} <span class="text-charcoal/55">— ${fmtNum(l.calories)} kcal · ${fmtNum(l.protein)}g protein</span></span>
                   <button data-remove-meal="${meal.id}" data-remove-id="${l.id}" aria-label="Remove ${escapeHtml(l.name)}" class="remove-food-btn tap-spring w-5 h-5 shrink-0 rounded-full bg-cream border border-sage text-charcoal/50 text-[10px] font-black flex items-center justify-center">×</button>
                 </li>
               `).join('')}
@@ -1084,7 +1309,7 @@
             </span>
           `).join('')}
         </div>
-        <p class="text-[10px] font-bold text-tealdark">Stacked so far: ${fmtNum(t.calories)} kcal · ${fmtNum(t.protein)}g P</p>
+        <p class="text-[10px] font-bold text-tealdark">Stacked so far: ${fmtNum(t.calories)} kcal · ${fmtNum(t.protein)}g protein</p>
       `;
       tray.querySelectorAll('.tray-remove-btn').forEach(b => b.addEventListener('click', () => {
         foodTray.splice(Number(b.dataset.trayRemove), 1);
@@ -1117,7 +1342,7 @@
       const after = {};
       for (const k of MACRO_KEYS) after[k] = roundMacro(dayTotals[k] + (Number(t[k]) || 0), k);
       const afterLevels = {};
-      for (const k of MACRO_KEYS) afterLevels[k] = getMacroLevel(k, after[k]);
+      for (const k of MACRO_KEYS) afterLevels[k] = getMacroLevel(k, after[k], getTargetsForDay(getTodayKey()));
       const afterHigh = MACRO_KEYS.filter(k => afterLevels[k] === 'high');
       const afterMod = MACRO_KEYS.filter(k => afterLevels[k] === 'moderate');
       const items = foodPreview.items;
@@ -1139,13 +1364,13 @@
           ${items.map(it => `
             <div class="flex items-center justify-between text-[11px] font-semibold ${it.matched ? 'text-charcoal' : 'text-[#B45309]'}">
               <span class="truncate">${escapeHtml(it.name)}${it.matched ? '' : ' <span class="text-[9px] font-bold">(estimate — adjust below)</span>'}</span>
-              <span class="shrink-0 text-charcoal/60">${fmtNum(it.calories)} kcal · ${fmtNum(it.protein)}g P</span>
+              <span class="shrink-0 text-charcoal/60">${fmtNum(it.calories)} kcal · ${fmtNum(it.protein)}g protein</span>
             </div>
           `).join('')}
           ${items.length > 1 ? `
             <div class="flex items-center justify-between text-[11px] font-extrabold text-charcoal border-t border-sage pt-1">
               <span>Combined total</span>
-              <span>${fmtNum(raw.calories)} kcal · ${fmtNum(raw.protein)}g P</span>
+              <span>${fmtNum(raw.calories)} kcal · ${fmtNum(raw.protein)}g protein</span>
             </div>
           ` : ''}
         </div>
@@ -1159,7 +1384,7 @@
         </div>
         <p class="text-[10px] font-semibold text-charcoal/50">You can tweak any number before saving.</p>
         <div class="rounded-xl px-2.5 py-1.5 text-[11px] font-bold ${afterHigh.length ? 'bg-[#EF4444]/10 text-[#DC2626]' : afterMod.length ? 'bg-[#F59E0B]/15 text-[#B45309]' : 'bg-sage text-tealdark'}">
-          After saving: ${fmtNum(after.calories)} / 1,750 kcal · ${afterHigh.length ? 'High on ' + joinNames(afterHigh) : afterMod.length ? 'Moderate on ' + joinNames(afterMod) : 'Healthy range'}
+          After saving: ${fmtNum(after.calories)} / ${fmtNum(getTargetsForDay(getTodayKey()).calories)} kcal · ${afterHigh.length ? 'High on ' + joinNames(afterHigh) : afterMod.length ? 'Moderate on ' + joinNames(afterMod) : 'Healthy range'}
         </div>
       `;
 
@@ -1292,8 +1517,8 @@
       const meta = getAvatarMeta(mode);
 
       const mealsPct = Math.round((stats.mealsDone / 4) * 100);
-      const waterPct = Math.round((stats.waterDone / 8) * 100);
-      const goalsPct = Math.round((stats.goalsDone / 3) * 100);
+      const waterPct = Math.round((stats.waterDone / stats.waterTarget) * 100);
+      const goalsPct = stats.goalsTotal ? Math.round((stats.goalsDone / stats.goalsTotal) * 100) : 0;
 
       const milestones = [25, 50, 75, 100];
 
@@ -1331,6 +1556,7 @@
               <span class="text-xs font-extrabold uppercase tracking-wider text-charcoal/80">Goal Tracker Progress</span>
               <span class="text-sm font-black text-tealcourt">${stats.pct}%</span>
             </div>
+            <p id="goalBreakdownLine" class="text-[10px] font-bold text-charcoal/50 -mt-1 mb-1">${stats.mealsTotal} meals · ${stats.waterTarget} water · ${stats.goalsTotal} ${stats.goalsTotal === 1 ? 'goal' : 'goals'} = ${stats.totalMax} daily goals${getDayPlan(getTodayKey()) ? ' <span class="text-tealdark">· planned for today</span>' : ''}</p>
 
             <div class="relative pt-2 pb-9">
               <div class="h-4 w-full bg-sage rounded-full overflow-hidden">
@@ -1352,7 +1578,7 @@
 
             <p class="mt-2 text-center text-xs font-bold ${stats.tapsLeft === 0 ? 'text-tealcourt' : 'text-charcoal/70'}">
               ${stats.tapsLeft === 0
-                ? 'Game, Set, Match! All 15 daily glows completed! 🏆'
+                ? 'Game, Set, Match! All ' + stats.totalMax + ' daily goals completed! 🏆'
                 : `${stats.tapsLeft} ${stats.tapsLeft === 1 ? 'goal' : 'goals'} left for today!`}
             </p>
           </div>
@@ -1387,7 +1613,7 @@
               <span class="w-8 h-8 rounded-xl bg-tealcourt/15 flex items-center justify-center text-base">💧</span>
               <div>
                 <h2 class="text-sm font-extrabold text-charcoal">Hydration</h2>
-                <p class="text-[11px] font-medium text-charcoal/55">${stats.waterDone} of 8 glasses (${stats.waterDone * 250}ml)</p>
+                <p class="text-[11px] font-medium text-charcoal/55">${stats.waterDone} of ${stats.waterTarget} glasses (${stats.waterDone * 250}ml)</p>
               </div>
             </div>
             <span class="text-xs font-extrabold text-tealcourt">${waterPct}%</span>
@@ -1396,7 +1622,7 @@
             <div class="bar-fill h-full rounded-full bg-tealcourt" style="width: ${waterPct}%"></div>
           </div>
           <div class="grid grid-cols-4 gap-2">
-            ${Array.from({ length: 8 }).map((_, i) => {
+            ${Array.from({ length: stats.waterTarget }).map((_, i) => {
               const filled = i < stats.waterDone;
               return `
                 <button data-water-idx="${i}" class="water-btn tap-spring py-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 ${filled ? 'bg-tealcourt/15 border-tealcourt text-tealdark' : 'bg-cream border-sage text-charcoal/35'}">
@@ -1415,7 +1641,7 @@
               <span class="w-8 h-8 rounded-xl bg-ball/35 flex items-center justify-center text-base">✨</span>
               <div>
                 <h2 class="text-sm font-extrabold text-charcoal">Daily Goals</h2>
-                <p class="text-[11px] font-medium text-charcoal/55">${stats.goalsDone} of 3 completed</p>
+                <p class="text-[11px] font-medium text-charcoal/55">${stats.goalsDone} of ${stats.goalsTotal} completed</p>
               </div>
             </div>
             <button id="openGoalModalBtn" class="px-2.5 py-1 rounded-full bg-sage text-tealdark text-[11px] font-bold tap-spring">Edit</button>
@@ -1491,7 +1717,7 @@
           todayData.water = newVal;
           saveState();
           if (increased) {
-            triggerCelebration(`Hydrated! (${todayData.water}/8) 💧`);
+            triggerCelebration('Hydrated! (' + todayData.water + '/' + getWaterTarget(getTodayKey()) + ') 💧');
           }
           render();
         });
@@ -1510,21 +1736,18 @@
         });
       });
 
+      const editProfileBtn = document.getElementById('editProfileBtn');
+      if (editProfileBtn) editProfileBtn.addEventListener('click', openProfileModal);
+
       const editGoalsBtn = document.getElementById('openGoalModalBtn');
       if (editGoalsBtn) {
-        editGoalsBtn.addEventListener('click', () => {
-          const todayData = getTodayData();
-          document.getElementById('goalInput0').value = todayData.goals[0].label;
-          document.getElementById('goalInput1').value = todayData.goals[1].label;
-          document.getElementById('goalInput2').value = todayData.goals[2].label;
-          document.getElementById('addGoalModal').classList.remove('hidden');
-        });
+        editGoalsBtn.addEventListener('click', () => openDayPlanModal(getTodayKey()));
       }
 
       const resetBtn = document.getElementById('resetTodayBtn');
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
-          state.days[getTodayKey()] = createEmptyDay();
+          state.days[getTodayKey()] = createEmptyDay(getDayPlan(getTodayKey()));
           celebrationUntil = 0;
           saveState();
           showToast('Today reset to 0%');
@@ -1565,18 +1788,19 @@
       if (!d) return null;
       ensureMealLogs(d);
       const logs = getAllFoodLogs(d);
-      const stats = getDayStats(d);
+      const stats = getDayStats(d, key);
       const mealsChecked = (d.meals || []).some(m => m.logged);
       const goalsChecked = (d.goals || []).some(g => g.done);
       const hasRecord = logs.length > 0 || (d.water || 0) > 0 || mealsChecked || goalsChecked;
       if (!hasRecord) return null;
       const totals = sumItems(logs);
-      const ms = getMacroStatus(d);
+      const ms = getMacroStatus(d, key);
       return {
         key, day: d, logs, stats, totals,
         hasFood: logs.length > 0,
         level: logs.length > 0 ? ms.overall : null,
-        water: Math.min(8, Math.max(0, d.water || 0)),
+        water: Math.min(getWaterTarget(key), Math.max(0, d.water || 0)),
+        waterTarget: getWaterTarget(key),
       };
     }
 
@@ -1633,16 +1857,16 @@
         const kcal = logs.reduce((a, l) => a + (Number(l.calories) || 0), 0);
         return '<div class="rounded-xl bg-white border border-sage/70 px-2.5 py-2">' +
           '<div class="flex items-center justify-between text-[11px] font-extrabold text-charcoal"><span>' + MEAL_LABELS[id] + '</span><span class="text-charcoal/60">' + fmtNum(kcal) + ' kcal</span></div>' +
-          '<ul class="mt-1 space-y-0.5">' + logs.map(l => '<li class="flex items-center justify-between gap-2 text-[11px] font-semibold text-charcoal/80"><span class="truncate">' + escapeHtml(l.name) + '</span><span class="shrink-0 text-charcoal/55">' + fmtNum(l.calories) + ' kcal · ' + fmtNum(l.protein) + 'g P</span></li>').join('') + '</ul>' +
+          '<ul class="mt-1 space-y-0.5">' + logs.map(l => '<li class="flex items-center justify-between gap-2 text-[11px] font-semibold text-charcoal/80"><span class="truncate">' + escapeHtml(l.name) + '</span><span class="shrink-0 text-charcoal/55">' + fmtNum(l.calories) + ' kcal · ' + fmtNum(l.protein) + 'g protein</span></li>').join('') + '</ul>' +
           '</div>';
       }).join('');
       const t = sum.totals;
       const macrosHtml = MACRO_KEYS.map(k => {
-        const lvl = sum.hasFood ? getMacroLevel(k, t[k]) : 'good';
+        const lvl = sum.hasFood ? getMacroLevel(k, t[k], getTargetsForDay(key)) : 'good';
         const st = LEVEL_STYLE[lvl];
         return '<div class="rounded-xl bg-white border border-sage/70 px-2 py-1.5 text-center">' +
           '<p class="text-[9px] font-bold text-charcoal/55">' + MACRO_INFO[k].label + '</p>' +
-          '<p class="text-[11px] font-black ' + (sum.hasFood ? st.text : 'text-charcoal/40') + '">' + (sum.hasFood ? fmtNum(t[k]) : '—') + '<span class="font-bold text-charcoal/45"> / ' + fmtNum(MACRO_TARGETS[k]) + '</span></p>' +
+          '<p class="text-[11px] font-black ' + (sum.hasFood ? st.text : 'text-charcoal/40') + '">' + (sum.hasFood ? fmtNum(t[k]) : '—') + '<span class="font-bold text-charcoal/45"> / ' + fmtNum(getTargetsForDay(key)[k]) + '</span></p>' +
           '</div>';
       }).join('');
       const goalsList = (day.goals || []).map(g => '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (g.done ? 'bg-ball/30 text-charcoal' : 'bg-cream border border-sage text-charcoal/45') + '">' + (g.done ? '✓ ' : '') + escapeHtml(g.label) + '</span>').join('');
@@ -1652,7 +1876,7 @@
         (mealsHtml || '<p class="text-[11px] font-semibold text-charcoal/55">No foods logged on this day.</p>') +
         '<div class="grid grid-cols-3 gap-1.5">' + macrosHtml + '</div>' +
         '<div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold text-charcoal/75">' +
-          '<span>💧 Water: ' + sum.water + ' of 8 glasses</span>' +
+          '<span>💧 Water: ' + sum.water + ' of ' + sum.waterTarget + ' glasses</span>' +
           '<span>✅ Daily goals: ' + sum.stats.totalDone + '/' + sum.stats.totalMax + '</span>' +
         '</div>' +
         '<p class="text-[10px] font-semibold text-charcoal/55">Meals checked: ' + (mealsDone.length ? mealsDone.join(', ') : 'none') + '</p>' +
@@ -1685,10 +1909,14 @@
       const name = d.toLocaleDateString('en-US', { weekday: 'short' }) + ' · ' + MONTH_SHORT[d.getMonth()] + ' ' + d.getDate();
       const todayKey = getTodayKey();
       const open = summaryOpenDay === x.key;
+      if (x.future) return renderUpcomingDayRow(x, name);
       if (!x.sum) {
         return '<div class="rounded-2xl border border-sage bg-cream/60 px-3 py-2.5 flex items-center justify-between">' +
           '<span class="text-xs font-extrabold ' + (x.key === todayKey ? 'text-tealcourt' : 'text-charcoal/55') + '">' + name + (x.key === todayKey ? ' · Today' : '') + '</span>' +
-          '<span class="text-[10px] font-semibold text-charcoal/45">' + (x.future ? 'Upcoming' : 'Nothing logged') + '</span></div>';
+          '<div class="flex items-center gap-1.5">' +
+          '<span class="text-[10px] font-semibold text-charcoal/45">Nothing logged</span>' +
+          (x.key === todayKey ? planButton(x.key, getDayPlan(x.key) ? 'Edit Plan' : 'Plan Today') : '') +
+          '</div></div>';
       }
       const s = x.sum;
       const foods = s.logs.map(l => l.name).join(', ');
@@ -1698,7 +1926,7 @@
           '<div class="flex flex-wrap gap-x-3 text-[11px] font-bold text-charcoal/70">' +
             '<span>🔥 ' + (s.hasFood ? fmtNum(s.totals.calories) + ' kcal' : '—') + '</span>' +
             '<span>✅ ' + s.stats.totalDone + '/' + s.stats.totalMax + ' goals</span>' +
-            '<span>💧 ' + s.water + '/8</span>' +
+            '<span>💧 ' + s.water + '/' + s.waterTarget + '</span>' +
           '</div>' +
           '<p class="text-[10px] font-semibold text-charcoal/55 truncate">' + (foods ? escapeHtml(foods) : 'No foods logged') + '</p>' +
           '<p class="text-[10px] font-bold text-tealdark">' + (open ? 'Hide details ▲' : 'Tap to see foods & macros ▼') + '</p>' +
@@ -1712,7 +1940,7 @@
       const keys = Array.from({ length: 7 }, (_, i) => keyOfDate(addDays(start, i)));
       const c = compileDays(keys);
       return '<section class="rounded-[28px] bg-white border border-sage shadow-sm p-4 space-y-3">' +
-        navRow('week', formatRange(start, addDays(start, 6)), summaryWeekOffset < 0) +
+        navRow('week', formatRange(start, addDays(start, 6)), summaryWeekOffset < 8) +
         '<div class="grid grid-cols-3 gap-2">' +
           statTile(c.daysLogged + '/7', 'Days logged', 'bg-sage/60') +
           statTile(fmtOrDash(c.avgCalories), 'Avg daily kcal') +
@@ -1760,14 +1988,16 @@
         if (s) style = s.hasFood
           ? (s.level === 'high' ? 'bg-[#EF4444]/15 border border-[#EF4444]/40 text-[#DC2626]' : s.level === 'moderate' ? 'bg-[#F59E0B]/20 border border-[#F59E0B]/50 text-[#B45309]' : 'bg-tealcourt/15 border border-tealcourt/40 text-tealdark')
           : 'bg-sage/70 border border-tealcourt/25 text-tealdark';
-        if (x.future) style = 'bg-white border border-sage/60 text-charcoal/25';
+        const plannedFuture = x.future && !!getDayPlan(x.key);
+        if (x.future) style = plannedFuture ? 'bg-sage/60 border border-tealcourt/40 text-tealdark' : 'bg-white border border-sage/60 text-charcoal/25';
         const sel = summaryOpenDay === x.key ? ' ring-2 ring-charcoal/60' : '';
         const todayRing = x.key === todayKey ? ' ring-2 ring-ball' : '';
-        cells.push('<button data-summary-day="' + x.key + '" class="summary-day-btn tap-spring aspect-square rounded-xl text-[11px] font-extrabold flex items-center justify-center ' + style + sel + todayRing + '">' + x.date.getDate() + '</button>');
+        const dot = plannedFuture ? '<span class="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-tealcourt"></span>' : '';
+        cells.push('<button data-summary-day="' + x.key + '" class="summary-day-btn tap-spring relative aspect-square rounded-xl text-[11px] font-extrabold flex items-center justify-center ' + style + sel + todayRing + '">' + x.date.getDate() + dot + '</button>');
       }
 
       return '<section class="rounded-[28px] bg-white border border-sage shadow-sm p-4 space-y-3">' +
-        navRow('month', MONTH_NAMES[m] + ' ' + y, summaryMonthOffset < 0) +
+        navRow('month', MONTH_NAMES[m] + ' ' + y, summaryMonthOffset < 3) +
         '<div class="grid grid-cols-3 gap-2">' +
           statTile(String(c.daysLogged), 'Active days logged', 'bg-sage/60') +
           statTile(fmtOrDash(c.avgCalories), 'Avg daily kcal') +
@@ -1807,8 +2037,9 @@
             '<span><span class="inline-block w-2 h-2 rounded-full bg-[#F59E0B] mr-1"></span>Moderate</span>' +
             '<span><span class="inline-block w-2 h-2 rounded-full bg-[#EF4444] mr-1"></span>High</span>' +
             '<span><span class="inline-block w-2 h-2 rounded-full bg-sage border border-tealcourt/40 mr-1"></span>Logged, no food</span>' +
+            '<span><span class="inline-block w-1.5 h-1.5 rounded-full bg-tealcourt mr-1"></span>Planned ahead</span>' +
           '</div>' +
-          (summaryOpenDay && keys.includes(summaryOpenDay) ? renderDayDetail(summaryOpenDay) : '<p class="text-center text-[11px] font-semibold text-charcoal/50">Tap any day to see its full breakdown.</p>') +
+          (summaryOpenDay && keys.includes(summaryOpenDay) ? ((summaryOpenDay > todayKey || (!getDaySummary(summaryOpenDay) && summaryOpenDay >= todayKey)) ? renderMonthlyPlanCard(summaryOpenDay) : renderDayDetail(summaryOpenDay) + (summaryOpenDay === todayKey ? '<button data-plan-day="' + todayKey + '" class="plan-day-btn tap-spring w-full py-2 rounded-xl bg-white border border-tealcourt/40 text-tealdark text-[11px] font-extrabold">' + (getDayPlan(todayKey) ? 'Edit Plan' : 'Plan Today\'s Goals') + '</button>' : '')) : '<p class="text-center text-[11px] font-semibold text-charcoal/50">Tap any day to see its full breakdown, or tap an upcoming day to plan its goals.</p>') +
         '</section>';
     }
 
@@ -1835,9 +2066,9 @@
       document.querySelectorAll('.summary-nav').forEach(b => b.addEventListener('click', () => {
         const a = b.dataset.summaryNav;
         if (a === 'week-prev') summaryWeekOffset--;
-        if (a === 'week-next' && summaryWeekOffset < 0) summaryWeekOffset++;
+        if (a === 'week-next' && summaryWeekOffset < 8) summaryWeekOffset++;
         if (a === 'month-prev') summaryMonthOffset--;
-        if (a === 'month-next' && summaryMonthOffset < 0) summaryMonthOffset++;
+        if (a === 'month-next' && summaryMonthOffset < 3) summaryMonthOffset++;
         summaryOpenDay = null;
         render();
       }));
@@ -1846,6 +2077,7 @@
         summaryOpenDay = summaryOpenDay === k ? null : k;
         render();
       }));
+      bindPlanButtons();
     }
 
     function renderNetflixView() {
@@ -2020,6 +2252,235 @@
     });
 
     bindFoodModalEvents();
+    bindProfileModalEvents();
+    bindDayPlanModalEvents();
+
+    // =========================================================================
+    // PROFILE & TARGETS MODAL + DAY PLAN MODAL + SUMMARY PLAN CARDS
+    // =========================================================================
+    let profileDraft = null; // { profile: {...}, targets: {...} }
+
+    function renderProfileActivityPills() {
+      document.querySelectorAll('.activity-pill').forEach(b => {
+        const on = b.dataset.activity === profileDraft.profile.activity;
+        b.className = 'activity-pill tap-spring py-2 rounded-full text-[10px] font-extrabold border ' + (on ? 'bg-tealcourt text-white border-tealcourt' : 'bg-cream text-charcoal/70 border-sage');
+      });
+    }
+
+    function renderProfileTargetFields() {
+      const box = document.getElementById('profileTargetFields');
+      box.innerHTML = MACRO_KEYS.map(k => `
+        <label class="block">
+          <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">${k === 'calories' ? 'Calories (kcal)' : MACRO_INFO[k].label + ' (' + MACRO_INFO[k].unit + ')'}</span>
+          <input type="number" inputmode="decimal" min="1" step="${k === 'calories' || k === 'sodium' ? '1' : '1'}" data-target-field="${k}" value="${profileDraft.targets[k]}" class="target-field w-full px-2 py-1.5 rounded-xl border border-sage bg-white text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+        </label>`).join('');
+      box.querySelectorAll('.target-field').forEach(inp => inp.addEventListener('input', () => {
+        profileDraft.targets[inp.dataset.targetField] = Number(inp.value);
+      }));
+    }
+
+    function readProfileInputs() {
+      const p = profileDraft.profile;
+      const ft = Number(document.getElementById('profileFtInput').value);
+      const inch = Number(document.getElementById('profileInInput').value);
+      const w = Number(document.getElementById('profileWeightInput').value);
+      if (ft >= 3 && ft <= 7) p.heightFt = Math.round(ft);
+      if (inch >= 0 && inch <= 11 && document.getElementById('profileInInput').value !== '') p.heightIn = Math.round(inch);
+      if (w >= 50 && w <= 500) p.weightLbs = Math.round(w);
+    }
+
+    function openProfileModal() {
+      profileDraft = { profile: { ...getProfile() }, targets: { ...(state.macroTargets || DEFAULT_MACRO_TARGETS) } };
+      document.getElementById('profileFtInput').value = profileDraft.profile.heightFt;
+      document.getElementById('profileInInput').value = profileDraft.profile.heightIn;
+      document.getElementById('profileWeightInput').value = profileDraft.profile.weightLbs;
+      document.getElementById('recalcNote').classList.add('hidden');
+      renderProfileActivityPills();
+      renderProfileTargetFields();
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
+
+    function bindProfileModalEvents() {
+      document.getElementById('closeProfileModal').addEventListener('click', closeProfileModal);
+      document.getElementById('profileModal').addEventListener('click', (e) => { if (e.target.id === 'profileModal') closeProfileModal(); });
+      document.querySelectorAll('.activity-pill').forEach(b => b.addEventListener('click', () => {
+        profileDraft.profile.activity = b.dataset.activity;
+        renderProfileActivityPills();
+      }));
+      document.getElementById('recalcTargetsBtn').addEventListener('click', () => {
+        readProfileInputs();
+        profileDraft.targets = recommendedTargets(profileDraft.profile);
+        renderProfileTargetFields();
+        const p = profileDraft.profile;
+        const note = document.getElementById('recalcNote');
+        note.textContent = 'Recommended for ' + ACTIVITY_LEVELS[p.activity].label + ' ' + p.heightFt + "'" + p.heightIn + '" · ' + p.weightLbs + ' lbs: ' + fmtNum(profileDraft.targets.calories) + ' kcal';
+        note.classList.remove('hidden');
+      });
+      document.getElementById('resetProfileBtn').addEventListener('click', () => {
+        profileDraft = { profile: { ...DEFAULT_PROFILE }, targets: { ...DEFAULT_MACRO_TARGETS } };
+        document.getElementById('profileFtInput').value = DEFAULT_PROFILE.heightFt;
+        document.getElementById('profileInInput').value = DEFAULT_PROFILE.heightIn;
+        document.getElementById('profileWeightInput').value = DEFAULT_PROFILE.weightLbs;
+        document.getElementById('recalcNote').classList.add('hidden');
+        renderProfileActivityPills();
+        renderProfileTargetFields();
+      });
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        readProfileInputs();
+        const t = {};
+        for (const k of MACRO_KEYS) {
+          const v = Number(profileDraft.targets[k]);
+          t[k] = v > 0 ? (k === 'calories' || k === 'sodium' ? Math.round(v) : Math.round(v * 10) / 10) : (state.macroTargets || DEFAULT_MACRO_TARGETS)[k];
+        }
+        state.profile = { ...profileDraft.profile };
+        state.macroTargets = t;
+        MACRO_TARGETS = { ...t };
+        saveState();
+        closeProfileModal();
+        showToast('Profile & targets saved!');
+        render();
+      });
+    }
+
+    // ---------- Day plan modal ----------
+    let dayPlanKey = null;
+    let dayPlanDraft = null; // { goals: [labels], waterTarget, kcalTarget: '' | number }
+
+    function renderDayPlanGoals() {
+      const list = document.getElementById('dayPlanGoalsList');
+      list.innerHTML = dayPlanDraft.goals.map((g, i) => `
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 shrink-0 rounded-full bg-ball/40 text-charcoal text-[10px] font-black flex items-center justify-center">${i + 1}</span>
+          <input type="text" data-plan-goal="${i}" value="${escapeHtml(g)}" placeholder="Goal ${i + 1}" class="plan-goal-input flex-1 min-w-0 px-3 py-2 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          <button type="button" data-plan-remove="${i}" aria-label="Remove goal ${i + 1}" class="plan-remove-btn tap-spring w-7 h-7 shrink-0 rounded-full bg-cream border border-sage text-charcoal/50 text-xs font-black flex items-center justify-center ${dayPlanDraft.goals.length <= 1 ? 'opacity-30' : ''}">×</button>
+        </div>`).join('');
+      list.querySelectorAll('.plan-goal-input').forEach(inp => inp.addEventListener('input', () => {
+        dayPlanDraft.goals[Number(inp.dataset.planGoal)] = inp.value;
+      }));
+      list.querySelectorAll('.plan-remove-btn').forEach(b => b.addEventListener('click', () => {
+        if (dayPlanDraft.goals.length <= 1) { showToast('Keep at least 1 goal'); return; }
+        dayPlanDraft.goals.splice(Number(b.dataset.planRemove), 1);
+        renderDayPlanGoals();
+      }));
+      const addBtn = document.getElementById('dayPlanAddGoalBtn');
+      addBtn.classList.toggle('hidden', dayPlanDraft.goals.length >= MAX_PLAN_GOALS);
+      updateDayPlanNote();
+    }
+
+    function updateDayPlanNote() {
+      const n = dayPlanDraft.goals.length;
+      const w = Math.min(16, Math.max(4, Math.round(Number(document.getElementById('dayPlanWaterInput').value) || DEFAULT_WATER_TARGET)));
+      document.getElementById('dayPlanGoalCount').textContent = n + (n === 1 ? ' goal' : ' goals');
+      document.getElementById('dayPlanTotalNote').textContent = '4 meals · ' + w + ' water · ' + n + (n === 1 ? ' goal' : ' goals') + ' = ' + (4 + w + n) + ' daily goals that day';
+    }
+
+    function openDayPlanModal(key) {
+      dayPlanKey = key;
+      const plan = getDayPlan(key);
+      let goals;
+      if (plan && Array.isArray(plan.goals) && plan.goals.length) goals = plan.goals.slice();
+      else if (key === getTodayKey() && state.days[key] && Array.isArray(state.days[key].goals) && state.days[key].goals.length) goals = state.days[key].goals.map(g => g.label);
+      else goals = defaultGoalLabels();
+      dayPlanDraft = { goals, waterTarget: getWaterTarget(key), kcalTarget: plan && Number(plan.kcalTarget) > 0 ? Number(plan.kcalTarget) : '' };
+      const isToday = key === getTodayKey();
+      document.getElementById('dayPlanTitle').textContent = (plan ? 'Edit Plan for ' : 'Plan Goals for ') + (isToday ? 'Today' : planDateLabel(key));
+      document.getElementById('dayPlanWaterInput').value = dayPlanDraft.waterTarget;
+      const kcalInput = document.getElementById('dayPlanKcalInput');
+      kcalInput.value = dayPlanDraft.kcalTarget;
+      kcalInput.placeholder = fmtNum((state.macroTargets || DEFAULT_MACRO_TARGETS).calories) + ' (profile)';
+      renderDayPlanGoals();
+      document.getElementById('dayPlanModal').classList.remove('hidden');
+    }
+
+    function closeDayPlanModal() { document.getElementById('dayPlanModal').classList.add('hidden'); }
+
+    function bindDayPlanModalEvents() {
+      document.getElementById('closeDayPlanModal').addEventListener('click', closeDayPlanModal);
+      document.getElementById('dayPlanModal').addEventListener('click', (e) => { if (e.target.id === 'dayPlanModal') closeDayPlanModal(); });
+      document.getElementById('dayPlanAddGoalBtn').addEventListener('click', () => {
+        if (dayPlanDraft.goals.length >= MAX_PLAN_GOALS) return;
+        dayPlanDraft.goals.push('');
+        renderDayPlanGoals();
+        const inputs = document.querySelectorAll('.plan-goal-input');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+      document.getElementById('dayPlanWaterInput').addEventListener('input', updateDayPlanNote);
+      document.getElementById('saveDayPlanBtn').addEventListener('click', () => {
+        const goals = dayPlanDraft.goals.map(g => String(g).trim()).filter(Boolean).slice(0, MAX_PLAN_GOALS);
+        if (!goals.length) { showToast('Add at least 1 goal'); return; }
+        let water = Math.round(Number(document.getElementById('dayPlanWaterInput').value));
+        if (!(water >= 4 && water <= 16)) water = DEFAULT_WATER_TARGET;
+        const kcalRaw = document.getElementById('dayPlanKcalInput').value.trim();
+        const kcal = kcalRaw === '' ? null : Math.round(Number(kcalRaw));
+        if (kcal !== null && !(kcal >= 500 && kcal <= 6000)) { showToast('Calorie target should be 500–6,000'); return; }
+        if (!state.dayPlans) state.dayPlans = {};
+        state.dayPlans[dayPlanKey] = { goals, waterTarget: water, kcalTarget: kcal };
+        if (dayPlanKey === getTodayKey()) getTodayData();
+        applyPlanToDay(dayPlanKey);
+        saveState();
+        closeDayPlanModal();
+        showToast('Plan saved for ' + (dayPlanKey === getTodayKey() ? 'today' : planDateLabel(dayPlanKey)) + '! 🗓️');
+        render();
+      });
+      document.getElementById('resetDayPlanBtn').addEventListener('click', () => {
+        const removed = getDayPlan(dayPlanKey);
+        if (state.dayPlans) delete state.dayPlans[dayPlanKey];
+        if (removed) applyPlanToDay(dayPlanKey, removed);
+        saveState();
+        closeDayPlanModal();
+        showToast('Back to default goals');
+        render();
+      });
+    }
+
+    // ---------- Summary plan cards ----------
+    function planButton(key, label) {
+      const planned = !!getDayPlan(key);
+      return '<button data-plan-day="' + key + '" class="plan-day-btn tap-spring shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold ' + (planned ? 'bg-white border border-tealcourt/40 text-tealdark' : 'bg-tealcourt text-white shadow-sm') + '">' + (label || (planned ? 'Edit Plan' : '+ Plan Goals')) + '</button>';
+    }
+
+    function plannedBadge(key) {
+      const n = planGoalNames(key).length;
+      return '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-tealcourt/15 text-tealdark">Planned · ' + n + (n === 1 ? ' goal' : ' goals') + '</span>';
+    }
+
+    function plannedGoalsChips(key) {
+      return '<div class="flex flex-wrap gap-1">' + planGoalNames(key).map(g => '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-tealcourt/25 text-charcoal/75">' + escapeHtml(g) + '</span>').join('') + '</div>';
+    }
+
+    function renderUpcomingDayRow(x, name) {
+      const planned = !!getDayPlan(x.key);
+      const note = planSummaryText(x.key);
+      return '<div class="rounded-2xl border ' + (planned ? 'border-tealcourt/40 bg-sage/40' : 'border-sage bg-cream/60') + ' px-3 py-2.5 space-y-1.5">' +
+        '<div class="flex items-center justify-between gap-2">' +
+          '<span class="text-xs font-extrabold ' + (planned ? 'text-charcoal' : 'text-charcoal/60') + '">' + name + '</span>' +
+          '<div class="flex items-center gap-1.5">' + (planned ? plannedBadge(x.key) : '<span class="text-[10px] font-semibold text-charcoal/45">Upcoming</span>') + planButton(x.key) + '</div>' +
+        '</div>' +
+        (planned ? plannedGoalsChips(x.key) + (note ? '<p class="text-[10px] font-bold text-tealdark">' + note + '</p>' : '') : '') +
+        '</div>';
+    }
+
+    function renderMonthlyPlanCard(key) {
+      const planned = !!getDayPlan(key);
+      const note = planSummaryText(key);
+      const d = dateOfKey(key);
+      const title = d.toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + MONTH_SHORT[d.getMonth()] + ' ' + d.getDate();
+      const future = key > getTodayKey();
+      return '<div class="rounded-2xl border ' + (planned ? 'border-tealcourt/40 bg-sage/40' : 'border-sage bg-cream/60') + ' p-3 space-y-2">' +
+        '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-charcoal">' + title + (key === getTodayKey() ? ' · Today' : '') + '</span>' + (planned ? plannedBadge(key) : '<span class="text-[10px] font-semibold text-charcoal/45">' + (future ? 'Upcoming' : 'Nothing logged') + '</span>') + '</div>' +
+        (planned ? plannedGoalsChips(key) + (note ? '<p class="text-[10px] font-bold text-tealdark">' + note + '</p>' : '') : '<p class="text-[11px] font-semibold text-charcoal/55">' + (future ? 'Plan this day\'s goals ahead of time.' : 'Nothing logged on this day yet.') + '</p>') +
+        '<button data-plan-day="' + key + '" class="plan-day-btn tap-spring w-full py-2 rounded-xl text-[11px] font-extrabold ' + (planned ? 'bg-white border border-tealcourt/40 text-tealdark' : 'bg-tealcourt text-white shadow-sm') + '">' + (planned ? 'Edit Plan' : (future ? 'Plan Goals for ' + planDateLabel(key) : 'Plan Today\'s Goals')) + '</button>' +
+        '</div>';
+    }
+
+    function bindPlanButtons() {
+      document.querySelectorAll('.plan-day-btn').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDayPlanModal(b.dataset.planDay);
+      }));
+    }
 
     // Initial render
     window.addEventListener('load', () => {
