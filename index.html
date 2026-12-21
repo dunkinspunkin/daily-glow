@@ -138,8 +138,14 @@
         </div>
         <h1 class="text-xl font-extrabold text-charcoal tracking-tight">Mama, Goal tracker</h1>
       </div>
-      <div id="headerDateBadge" class="px-3 py-1.5 rounded-full bg-sage text-tealdark text-xs font-bold">
-        Today
+      <div class="flex items-center gap-2">
+        <button id="remindersBtn" type="button" aria-label="Daily Reminders" class="relative w-8 h-8 rounded-full bg-sage text-tealdark flex items-center justify-center text-sm shadow-sm tap-spring">
+          <span aria-hidden="true">🔔</span>
+          <span id="remindersDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-tealcourt ring-2 ring-cream"></span>
+        </button>
+        <div id="headerDateBadge" class="px-3 py-1.5 rounded-full bg-sage text-tealdark text-xs font-bold">
+          Today
+        </div>
       </div>
     </header>
 
@@ -359,6 +365,29 @@
           <button id="resetDayPlanBtn" type="button" class="py-3 rounded-2xl bg-cream border border-sage text-charcoal/70 font-bold text-xs tap-spring">Reset to Default</button>
           <button id="saveDayPlanBtn" type="button" class="py-3 rounded-2xl bg-tealcourt text-white font-bold text-sm shadow-md tap-spring">Save Day Plan</button>
         </div>
+      </div>
+    </div>
+    <!-- Daily Reminders Modal -->
+    <div id="remindersModal" class="hidden fixed inset-0 bg-charcoal/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-[400px] max-h-[92vh] overflow-y-auto no-scrollbar bg-white rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold text-charcoal">🔔 Daily Reminders</h3>
+          <button id="closeRemindersModal" class="w-8 h-8 shrink-0 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
+        </div>
+        <p class="text-xs text-charcoal/70">Get gentle lock-screen reminders to log your meals, water, and daily goals.</p>
+        <p id="remindersStandaloneTip" class="hidden rounded-xl bg-peach/15 border border-peach/30 px-2.5 py-2 text-[11px] font-semibold text-charcoal/80">To get lock-screen notifications on iPhone, open this app from your Home Screen icon first.</p>
+        <div class="flex items-center justify-between rounded-2xl bg-sage/60 px-3 py-2">
+          <span class="text-[11px] font-bold text-charcoal/60">Status</span>
+          <span id="remindersStatusBadge" class="text-[11px] font-extrabold text-charcoal/60">Off</span>
+        </div>
+        <button id="enableRemindersBtn" type="button" class="w-full py-3 rounded-2xl bg-tealcourt text-white font-bold text-sm shadow-md tap-spring">Enable iPhone Reminders</button>
+        <div id="remindersList" class="space-y-2"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="saveReminderTimesBtn" type="button" class="py-3 rounded-2xl bg-cream border border-sage text-tealdark font-bold text-xs tap-spring">Save Times</button>
+          <button id="sendTestReminderBtn" type="button" class="py-3 rounded-2xl bg-sage text-tealdark font-bold text-xs tap-spring">Send Test Notification</button>
+        </div>
+        <p id="remindersMessage" class="hidden rounded-xl px-2.5 py-2 text-[11px] font-bold text-center"></p>
+        <button id="turnOffRemindersBtn" type="button" class="hidden w-full py-2.5 rounded-2xl bg-white border border-softred/30 text-softred font-bold text-xs tap-spring">Turn Off Reminders</button>
       </div>
     </div>
   </div>
@@ -2642,12 +2671,257 @@
       el.classList.toggle('flex', isChristmas);
     }
 
+
+    // =========================================================================
+    // DAILY REMINDERS (iPhone Web Push)
+    // =========================================================================
+    const PUSH_API_BASE = 'https://daily-glow-push.dunkinspunkin.workers.dev';
+    const PUSH_VAPID_PUBLIC_KEY = 'BP7zrFphQ_wikCcVNYKp3CTj7fPWi1ZRxpR-6L36kr_548ORc3hnJehQz2li04Az0uI12sssXYQHLDK5zvN_rKg';
+    const REMINDERS_KEY = 'daily_glow_reminders_v1';
+    const REMINDER_DEFAULTS = [
+      { id: 'morning', label: 'Morning Kickoff', emoji: '🌅', time: '08:00', enabled: true, body: 'Good morning, Mama! Ready to log breakfast and start your rally?' },
+      { id: 'midday', label: 'Midday Water & Lunch', emoji: '💧', time: '12:30', enabled: true, body: 'Midday check-in — log lunch and keep those water glasses going!' },
+      { id: 'evening', label: 'Evening Goal Check-in', emoji: '🌙', time: '19:30', enabled: true, body: 'Almost done for the day! Check off your remaining daily goals.' },
+    ];
+
+    function loadReminderSettings() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(REMINDERS_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+      const items = REMINDER_DEFAULTS.map(d => {
+        const s = (saved.items || []).find(x => x && x.id === d.id) || {};
+        return { ...d, time: /^\d{2}:\d{2}$/.test(s.time || '') ? s.time : d.time, enabled: typeof s.enabled === 'boolean' ? s.enabled : d.enabled };
+      });
+      let deviceId = saved.deviceId;
+      if (!deviceId) {
+        deviceId = 'dg-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+      }
+      return { deviceId, enabled: !!saved.enabled, items };
+    }
+    let reminderSettings = loadReminderSettings();
+    function saveReminderSettings() {
+      try {
+        localStorage.setItem(REMINDERS_KEY, JSON.stringify({
+          deviceId: reminderSettings.deviceId,
+          enabled: reminderSettings.enabled,
+          items: reminderSettings.items.map(i => ({ id: i.id, time: i.time, enabled: i.enabled })),
+        }));
+      } catch (e) {}
+      updateRemindersDot();
+    }
+    function reminderPayload() {
+      return reminderSettings.items.map(i => ({ id: i.id, time: i.time, enabled: i.enabled, title: 'Mama, Goal tracker 🎾', body: i.body }));
+    }
+    function tzOffsetEastMin() { return -new Date().getTimezoneOffset(); }
+    function updateRemindersDot() {
+      const dot = document.getElementById('remindersDot');
+      if (dot) dot.classList.toggle('hidden', !reminderSettings.enabled);
+    }
+    function isIosDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    function pushSupported() {
+      return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    }
+    function urlB64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(base64);
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+    async function pushApi(path, body) {
+      const res = await fetch(PUSH_API_BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      let data = {};
+      try { data = await res.json(); } catch (e) {}
+      return { status: res.status, data };
+    }
+    function showRemindersMessage(text, kind) {
+      const el = document.getElementById('remindersMessage');
+      el.textContent = text;
+      el.className = 'rounded-xl px-2.5 py-2 text-[11px] font-bold text-center ' +
+        (kind === 'error' ? 'bg-softred/10 text-softred' : kind === 'info' ? 'bg-sage/70 text-tealdark' : 'bg-sage text-tealdark');
+    }
+    function clearRemindersMessage() {
+      const el = document.getElementById('remindersMessage');
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+    function escapeAttr(v) { return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+    function renderRemindersModal() {
+      const on = reminderSettings.enabled;
+      const tip = document.getElementById('remindersStandaloneTip');
+      tip.classList.toggle('hidden', !(isIosDevice() && !isInstalledStandalone()));
+      const badge = document.getElementById('remindersStatusBadge');
+      badge.textContent = on ? 'On · ' + reminderSettings.items.filter(i => i.enabled).length + ' daily' : 'Off';
+      badge.className = 'text-[11px] font-extrabold ' + (on ? 'text-tealdark' : 'text-charcoal/60');
+      const enableBtn = document.getElementById('enableRemindersBtn');
+      enableBtn.classList.toggle('hidden', on);
+      document.getElementById('turnOffRemindersBtn').classList.toggle('hidden', !on);
+      document.getElementById('remindersList').innerHTML = reminderSettings.items.map(i =>
+        '<div class="flex items-center gap-2.5 rounded-2xl border border-sage bg-cream px-3 py-2.5">' +
+          '<label class="flex items-center gap-2.5 flex-1 min-w-0">' +
+            '<input type="checkbox" data-reminder-toggle="' + i.id + '" class="w-5 h-5 shrink-0 accent-tealcourt"' + (i.enabled ? ' checked' : '') + ' />' +
+            '<span class="min-w-0"><span class="block text-xs font-extrabold text-charcoal truncate">' + i.emoji + ' ' + escapeAttr(i.label) + '</span>' +
+            '<span class="block text-[10px] font-semibold text-charcoal/55 leading-tight">' + escapeAttr(i.body) + '</span></span>' +
+          '</label>' +
+          '<input type="time" data-reminder-time="' + i.id + '" value="' + i.time + '" class="shrink-0 px-2 py-1.5 rounded-xl border border-sage bg-white text-xs font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />' +
+        '</div>').join('');
+      document.querySelectorAll('[data-reminder-toggle]').forEach(cb => cb.addEventListener('change', () => {
+        const it = reminderSettings.items.find(x => x.id === cb.dataset.reminderToggle);
+        if (it) it.enabled = cb.checked;
+        saveReminderSettings();
+        renderRemindersModal();
+      }));
+      document.querySelectorAll('[data-reminder-time]').forEach(inp => inp.addEventListener('change', () => {
+        const it = reminderSettings.items.find(x => x.id === inp.dataset.reminderTime);
+        if (it && /^\d{2}:\d{2}$/.test(inp.value)) it.time = inp.value;
+        saveReminderSettings();
+      }));
+    }
+    function readReminderInputs() {
+      document.querySelectorAll('[data-reminder-time]').forEach(inp => {
+        const it = reminderSettings.items.find(x => x.id === inp.dataset.reminderTime);
+        if (it && /^\d{2}:\d{2}$/.test(inp.value)) it.time = inp.value;
+      });
+      document.querySelectorAll('[data-reminder-toggle]').forEach(cb => {
+        const it = reminderSettings.items.find(x => x.id === cb.dataset.reminderToggle);
+        if (it) it.enabled = cb.checked;
+      });
+    }
+    function openRemindersModal() {
+      clearRemindersMessage();
+      renderRemindersModal();
+      document.getElementById('remindersModal').classList.remove('hidden');
+    }
+    function closeRemindersModal() {
+      document.getElementById('remindersModal').classList.add('hidden');
+    }
+    async function getPushRegistration() {
+      await navigator.serviceWorker.register('./sw.js');
+      return navigator.serviceWorker.ready;
+    }
+    async function currentSubscription() {
+      if (!('serviceWorker' in navigator)) return null;
+      const reg = await navigator.serviceWorker.getRegistration('./');
+      if (!reg || !reg.pushManager) return null;
+      return reg.pushManager.getSubscription();
+    }
+    async function syncSubscriptionToServer(sub) {
+      return pushApi('/subscribe', {
+        deviceId: reminderSettings.deviceId,
+        subscription: sub.toJSON(),
+        reminders: reminderPayload(),
+        tzOffsetMin: tzOffsetEastMin(),
+      });
+    }
+
+    async function enableReminders() {
+      readReminderInputs();
+      if (!pushSupported()) {
+        if (isIosDevice() && !isInstalledStandalone()) showRemindersMessage('To get lock-screen notifications on iPhone, open this app from your Home Screen icon first.', 'error');
+        else showRemindersMessage('Notifications are not supported in this browser.', 'error');
+        return;
+      }
+      if (isIosDevice() && !isInstalledStandalone()) {
+        showRemindersMessage('To get lock-screen notifications on iPhone, open this app from your Home Screen icon first.', 'error');
+        return;
+      }
+      const btn = document.getElementById('enableRemindersBtn');
+      btn.disabled = true;
+      showRemindersMessage('Turning on reminders…', 'info');
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          showRemindersMessage('Notifications are blocked. Allow notifications for this app in iPhone Settings, then try again.', 'error');
+          return;
+        }
+        const reg = await getPushRegistration();
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(PUSH_VAPID_PUBLIC_KEY) });
+        }
+        const r = await syncSubscriptionToServer(sub);
+        if (!r.data.ok) throw new Error(r.data.error || ('server ' + r.status));
+        reminderSettings.enabled = true;
+        saveReminderSettings();
+        renderRemindersModal();
+        showRemindersMessage('Reminders are on! You will get your daily reminders at the times below.', 'ok');
+      } catch (e) {
+        showRemindersMessage('Could not turn on reminders: ' + (e && e.message ? e.message : e), 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveReminderTimes() {
+      readReminderInputs();
+      saveReminderSettings();
+      if (!reminderSettings.enabled) {
+        showRemindersMessage('Times saved. Tap Enable iPhone Reminders to start getting them.', 'ok');
+        return;
+      }
+      try {
+        const sub = await currentSubscription();
+        if (!sub) { reminderSettings.enabled = false; saveReminderSettings(); renderRemindersModal(); showRemindersMessage('Reminders need to be turned on again on this iPhone.', 'error'); return; }
+        const r = await syncSubscriptionToServer(sub);
+        if (!r.data.ok) throw new Error(r.data.error || ('server ' + r.status));
+        renderRemindersModal();
+        showRemindersMessage('Saved! Your reminder times are updated.', 'ok');
+      } catch (e) {
+        showRemindersMessage('Times saved on this iPhone, but could not sync: ' + (e && e.message ? e.message : e), 'error');
+      }
+    }
+
+    async function sendTestReminder() {
+      if (!pushSupported()) { showRemindersMessage('Notifications are not supported in this browser.', 'error'); return; }
+      showRemindersMessage('Sending test notification…', 'info');
+      try {
+        const sub = await currentSubscription();
+        if (!sub) { showRemindersMessage('Turn on reminders first, then send a test.', 'error'); return; }
+        const r = await pushApi('/test', { deviceId: reminderSettings.deviceId, subscription: sub.toJSON() });
+        if (r.data.ok) showRemindersMessage('Test sent! Check your lock screen or notifications.', 'ok');
+        else showRemindersMessage('Test failed' + (r.data.status ? ' (' + r.data.status + ')' : '') + ': ' + (r.data.detail || r.data.error || 'unknown error'), 'error');
+      } catch (e) {
+        showRemindersMessage('Test failed: ' + (e && e.message ? e.message : e), 'error');
+      }
+    }
+
+    async function turnOffReminders() {
+      try {
+        const sub = await currentSubscription();
+        if (sub) await sub.unsubscribe();
+      } catch (e) {}
+      try { await pushApi('/unsubscribe', { deviceId: reminderSettings.deviceId }); } catch (e) {}
+      reminderSettings.enabled = false;
+      saveReminderSettings();
+      renderRemindersModal();
+      showRemindersMessage('Reminders are turned off.', 'info');
+    }
+
+    function initReminders() {
+      saveReminderSettings();
+      updateRemindersDot();
+      document.getElementById('remindersBtn').addEventListener('click', openRemindersModal);
+      document.getElementById('closeRemindersModal').addEventListener('click', closeRemindersModal);
+      document.getElementById('remindersModal').addEventListener('click', (e) => { if (e.target.id === 'remindersModal') closeRemindersModal(); });
+      document.getElementById('enableRemindersBtn').addEventListener('click', enableReminders);
+      document.getElementById('saveReminderTimesBtn').addEventListener('click', saveReminderTimes);
+      document.getElementById('sendTestReminderBtn').addEventListener('click', sendTestReminder);
+      document.getElementById('turnOffRemindersBtn').addEventListener('click', turnOffReminders);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
     // Initial render
     window.addEventListener('load', () => {
       updateChristmasGreeting();
       watchInstallDisplayMode();
       render();
       updateInstallHomeScreenCard();
+      initReminders();
     });
   </script>
 </body>
