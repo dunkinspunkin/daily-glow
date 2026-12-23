@@ -612,7 +612,7 @@
           <h3 class="text-lg font-extrabold text-charcoal">Edit Profile &amp; Targets</h3>
           <button id="closeProfileModal" class="w-8 h-8 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
         </div>
-        <p class="text-xs text-charcoal/70">Pick your goal, update height, weight and activity, and your daily targets adjust to match. Tap <strong>Recalculate Targets</strong> anytime, or type your own numbers.</p>
+        <p class="text-xs text-charcoal/70">Your daily calories and macros update automatically when you change your goal, height, weight, or activity. You can also type your own numbers below.</p>
         <div>
           <span class="text-[10px] font-bold text-charcoal/60 block mb-1">Your Goal</span>
           <div id="profileGoalPills" class="grid grid-cols-3 gap-1.5">
@@ -645,7 +645,6 @@
             <button type="button" data-activity="veryActive" class="activity-pill tap-spring py-2 rounded-full text-[10px] font-extrabold border">Very Active</button>
           </div>
         </div>
-        <button id="recalcTargetsBtn" type="button" class="w-full py-2.5 rounded-2xl bg-sage border border-tealcourt/30 text-tealdark text-xs font-extrabold tap-spring">↻ Recalculate Targets</button>
         <p id="recalcNote" class="hidden text-[10px] font-semibold text-tealdark text-center"></p>
         <div class="rounded-2xl bg-cream/80 border border-sage p-3 space-y-2">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-charcoal/60">Daily targets</p>
@@ -1082,18 +1081,16 @@
       return BODY_GOALS[getBodyGoal()].short + ' · ' + ACTIVITY_LEVELS[p.activity].label + ' ' + p.heightFt + "'" + p.heightIn + '" · ' + fmtNum(p.weightLbs) + ' lbs · ' + fmtNum(kcal) + ' kcal';
     }
 
-    // Mifflin-St Jeor (female): BMR = 10*kg + 6.25*cm - 5*age - 161.
-    // Age is unknown, so it is solved once from the reference profile (5'0", 105 lbs, Active = 1,750 kcal),
-    // which keeps the reference exact and scales sensibly for other heights, weights and activity levels.
+    // Mifflin-St Jeor (female, age 52): BMR = 10*kg + 6.25*cm - 5*52 - 161.
+    const PROFILE_AGE = 52;
     function mifflinBase(profile) {
       const kg = profile.weightLbs * 0.45359237;
       const cm = (profile.heightFt * 12 + profile.heightIn) * 2.54;
       return 10 * kg + 6.25 * cm - 161;
     }
-    const REFERENCE_AGE = (mifflinBase(DEFAULT_PROFILE) - DEFAULT_MACRO_TARGETS.calories / ACTIVITY_LEVELS.active.factor) / 5;
 
     function maintenanceTargets(profile) {
-      const bmr = mifflinBase(profile) - 5 * REFERENCE_AGE;
+      const bmr = mifflinBase(profile) - 5 * PROFILE_AGE;
       const factor = (ACTIVITY_LEVELS[profile.activity] || ACTIVITY_LEVELS.active).factor;
       const raw = bmr * factor;
       const kcal = Math.max(1000, Math.round(raw / 10) * 10);
@@ -2796,6 +2793,17 @@
       }));
     }
 
+    // Live update of Daily Targets + summary line whenever any profile field changes.
+    function liveRecalcProfileTargets() {
+      if (!profileDraft) return;
+      profileDraft.targets = recommendedTargets(profileDraft.profile);
+      renderProfileTargetFields();
+      const p = profileDraft.profile;
+      const note = document.getElementById('recalcNote');
+      note.textContent = BODY_GOALS[BODY_GOALS[p.goal] ? p.goal : 'maintain'].label + ' targets: ' + fmtNum(profileDraft.targets.calories) + ' kcal · ' + profileDraft.targets.protein + 'g protein';
+      note.classList.remove('hidden');
+    }
+
     function readProfileInputs() {
       const p = profileDraft.profile;
       const ft = Number(document.getElementById('profileFtInput').value);
@@ -2825,28 +2833,28 @@
       document.getElementById('closeProfileModal').addEventListener('click', closeProfileModal);
       document.getElementById('profileModal').addEventListener('click', (e) => { if (e.target.id === 'profileModal') closeProfileModal(); });
       document.querySelectorAll('.activity-pill').forEach(b => b.addEventListener('click', () => {
+        readProfileInputs();
         profileDraft.profile.activity = b.dataset.activity;
         renderProfileActivityPills();
+        liveRecalcProfileTargets();
       }));
+      ['profileFtInput', 'profileInInput', 'profileWeightInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        ['input', 'change'].forEach(ev => el.addEventListener(ev, () => {
+          readProfileInputs();
+          liveRecalcProfileTargets();
+        }));
+      });
       document.querySelectorAll('.body-goal-pill').forEach(b => b.addEventListener('click', () => {
         readProfileInputs();
         profileDraft.profile.goal = b.dataset.bodyGoal;
-        profileDraft.targets = recommendedTargets(profileDraft.profile);
         renderProfileGoalPills();
-        renderProfileTargetFields();
+        liveRecalcProfileTargets();
         const note = document.getElementById('recalcNote');
         note.textContent = BODY_GOALS[profileDraft.profile.goal].label + ' targets: ' + fmtNum(profileDraft.targets.calories) + ' kcal · ' + profileDraft.targets.protein + 'g protein';
         note.classList.remove('hidden');
       }));
-      document.getElementById('recalcTargetsBtn').addEventListener('click', () => {
-        readProfileInputs();
-        profileDraft.targets = recommendedTargets(profileDraft.profile);
-        renderProfileTargetFields();
-        const p = profileDraft.profile;
-        const note = document.getElementById('recalcNote');
-        note.textContent = 'Recommended for ' + BODY_GOALS[BODY_GOALS[p.goal] ? p.goal : 'maintain'].label + ' · ' + ACTIVITY_LEVELS[p.activity].label + ' ' + p.heightFt + "'" + p.heightIn + '" · ' + p.weightLbs + ' lbs: ' + fmtNum(profileDraft.targets.calories) + ' kcal';
-        note.classList.remove('hidden');
-      });
       document.getElementById('resetProfileBtn').addEventListener('click', () => {
         profileDraft = { profile: { ...DEFAULT_PROFILE }, targets: { ...DEFAULT_MACRO_TARGETS } };
         document.getElementById('profileFtInput').value = DEFAULT_PROFILE.heightFt;
@@ -3862,8 +3870,20 @@
       const h = heads.find(x => (x.textContent || '').trim() === 'Daily Goals');
       return h ? h.closest('section') : null;
     }
+    // Close every popup/modal so the app always comes back to the main view (e.g. after leaving the app or tapping a notification).
+    function closeAllModals() {
+      document.querySelectorAll('[id$="Modal"]').forEach((el) => {
+        if (el.classList.contains('fixed') && el.classList.contains('inset-0')) el.classList.add('hidden');
+      });
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) closeAllModals(); });
+    window.addEventListener('pagehide', closeAllModals);
+
     function handleNotifTap(info) {
       if (!info) return;
+      closeAllModals(); // clear any modal left open before showing the notification banner
       const kind = String(info.kind || '').toLowerCase();
       const id = String(info.itemId || info.id || '');
       const title = String(info.title || '');
