@@ -1,5 +1,5 @@
 // Service worker for "Mama, Goal tracker": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261223-193500';
+const SW_VERSION = 'v20261223-195000';
 const CACHE_NAME = 'daily-glow-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
