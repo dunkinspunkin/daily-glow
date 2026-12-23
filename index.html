@@ -446,7 +446,7 @@
         <button id="themeToggleBtn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" class="relative w-8 h-8 rounded-full bg-sage text-tealdark flex items-center justify-center text-sm shadow-sm tap-spring">
           <span id="themeToggleIcon" aria-hidden="true">🌙</span>
         </button>
-        <button id="remindersBtn" type="button" aria-label="Daily Reminders" class="relative w-8 h-8 rounded-full bg-sage text-tealdark flex items-center justify-center text-sm shadow-sm tap-spring">
+        <button id="remindersBtn" type="button" aria-label="Notification Settings" class="relative w-8 h-8 rounded-full bg-sage text-tealdark flex items-center justify-center text-sm shadow-sm tap-spring">
           <span aria-hidden="true">🔔</span>
           <span id="remindersDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-tealcourt ring-2 ring-cream"></span>
         </button>
@@ -667,7 +667,7 @@
         <p class="text-xs text-charcoal/70">Choose the Daily Goals for this day. On that day, the Goal Tracker adjusts to this plan automatically.</p>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <span class="text-[10px] font-bold text-charcoal/60">Daily Goals (1–6)</span>
+            <span class="text-[10px] font-bold text-charcoal/60">Daily Goals (1-6)</span>
             <span id="dayPlanGoalCount" class="text-[10px] font-bold text-charcoal/45"></span>
           </div>
           <div id="dayPlanGoalsList" class="space-y-2"></div>
@@ -676,11 +676,11 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <label class="block">
-            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">💧 Water glasses goal (4–16)</span>
+            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">💧 Water glasses goal (4-16)</span>
             <input id="dayPlanWaterInput" type="number" inputmode="numeric" min="4" max="16" step="1" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
           </label>
           <label class="block">
-            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">🔥 Calorie target (optional)</span>
+            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">🔥 Calorie target</span>
             <input id="dayPlanKcalInput" type="number" inputmode="numeric" min="500" max="6000" step="10" placeholder="Profile target" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
             <span id="dayPlanKcalHint" class="block mt-0.5 text-[9px] font-semibold text-charcoal/50 leading-tight"></span>
           </label>
@@ -696,10 +696,10 @@
     <div id="remindersModal" class="hidden fixed inset-0 bg-charcoal/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
       <div class="w-full max-w-[400px] max-h-[92vh] overflow-y-auto no-scrollbar bg-white rounded-3xl p-5 shadow-2xl space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-lg font-extrabold text-charcoal">🔔 Daily Reminders</h3>
+          <h3 class="text-lg font-extrabold text-charcoal">🔔 Notification Settings</h3>
           <button id="closeRemindersModal" class="w-8 h-8 shrink-0 rounded-full bg-sage text-charcoal flex items-center justify-center font-bold tap-spring">✕</button>
         </div>
-        <p class="text-xs text-charcoal/70">Get gentle lock-screen reminders to log your meals, water, and daily goals.</p>
+        <p class="text-xs text-charcoal/70">Turn on iPhone notifications and pick your daily check-in times.</p>
         <p id="remindersStandaloneTip" class="hidden rounded-xl bg-peach/15 border border-peach/30 px-2.5 py-2 text-[11px] font-semibold text-charcoal/80">To get lock-screen notifications on iPhone, open this app from your Home Screen icon first.</p>
         <div class="flex items-center justify-between rounded-2xl bg-sage/60 px-3 py-2">
           <span class="text-[11px] font-bold text-charcoal/60">Status</span>
@@ -793,7 +793,7 @@
 
       const days = {};
       const today = getTodayKey();
-      // Fresh start: no sample history — summaries only show days Mama really logged.
+      // Fresh start: no sample history; summaries only show days Mama really logged.
       days[today] = createEmptyDay();
 
       return normalizeProfileTargets({
@@ -904,7 +904,7 @@
           return {
             badge: 'High on ' + joinNames(ms.high),
             badgeClass: 'bg-[#EF4444]/15 text-[#DC2626]',
-            nudge: 'High on ' + joinNames(ms.high) + ' — hydrate & keep the next meal light 💧',
+            nudge: 'High on ' + joinNames(ms.high) + ', hydrate & keep the next meal light 💧',
           };
         }
       }
@@ -1655,8 +1655,8 @@
       const overallStyle = LEVEL_STYLE[ms.overall];
       let statusLine;
       if (ms.count === 0) statusLine = 'Log what you eat to see your numbers 🍽️';
-      else if (ms.overall === 'high') statusLine = `High on ${joinNames(ms.high)} — hydrate & keep the next meal light 💧`;
-      else if (ms.overall === 'moderate') statusLine = `${joinNames(ms.moderate)} a little over target — still okay, go easy next 🧡`;
+      else if (ms.overall === 'high') statusLine = `High on ${joinNames(ms.high)}, hydrate & keep the next meal light 💧`;
+      else if (ms.overall === 'moderate') statusLine = `${joinNames(ms.moderate)} a little over target, still okay, go easy next 🧡`;
       else statusLine = GOAL_BALANCED_LINE[getBodyGoal()];
       return `
         <!-- Macro Stats Card -->
@@ -1709,7 +1709,7 @@
             <ul class="space-y-1">
               ${logs.map(l => `
                 <li class="flex items-center justify-between gap-2 bg-white/80 rounded-xl px-2.5 py-1.5 border border-sage/70">
-                  <span class="text-[11px] font-semibold text-charcoal min-w-0 truncate">${escapeHtml(l.name)} <span class="text-charcoal/55">— ${fmtNum(l.calories)} kcal · ${fmtNum(l.protein)}g protein</span></span>
+                  <span class="text-[11px] font-semibold text-charcoal min-w-0 truncate">${escapeHtml(l.name)} <span class="text-charcoal/55">· ${fmtNum(l.calories)} kcal · ${fmtNum(l.protein)}g protein</span></span>
                   <button data-remove-meal="${meal.id}" data-remove-id="${l.id}" aria-label="Remove ${escapeHtml(l.name)}" class="remove-food-btn tap-spring w-5 h-5 shrink-0 rounded-full bg-cream border border-sage text-charcoal/50 text-[10px] font-black flex items-center justify-center">×</button>
                 </li>
               `).join('')}
@@ -1841,7 +1841,7 @@
         <div class="space-y-1">
           ${items.map(it => `
             <div class="flex items-center justify-between text-[11px] font-semibold ${it.matched ? 'text-charcoal' : 'text-[#B45309]'}">
-              <span class="truncate">${escapeHtml(it.name)}${it.matched ? '' : ' <span class="text-[9px] font-bold">(estimate — adjust below)</span>'}</span>
+              <span class="truncate">${escapeHtml(it.name)}${it.matched ? '' : ' <span class="text-[9px] font-bold">(estimate, adjust below)</span>'}</span>
               <span class="shrink-0 text-charcoal/60">${fmtNum(it.calories)} kcal · ${fmtNum(it.protein)}g protein</span>
             </div>
           `).join('')}
@@ -1929,7 +1929,7 @@
       const ms = getMacroStatus(getTodayData());
       if (ms.overall === 'high') {
         celebrationUntil = 0;
-        showToast('High on ' + joinNames(ms.high) + ' — let\'s balance it 💧');
+        showToast('High on ' + joinNames(ms.high) + ', let\'s balance it 💧');
       } else if (ms.overall === 'moderate') {
         triggerCelebration(happyMsg + ' A little over on ' + joinNames(ms.moderate));
       } else {
@@ -2010,7 +2010,7 @@
           (t ? '<button type="button" data-goal-remind-clear="' + idx + '" class="goal-remind-clear tap-spring shrink-0 px-3 py-2 rounded-xl bg-white border border-sage text-softred text-[11px] font-extrabold">× Remove</button>' : '') +
           '<button type="button" data-goal-remind-done="' + idx + '" class="goal-remind-done tap-spring shrink-0 px-3 py-2 rounded-xl bg-tealcourt text-white text-[11px] font-extrabold">Done</button>' +
         '</div>' +
-        '<p class="text-[10px] font-semibold text-charcoal/60">Optional. Saves automatically and alerts 10 min before, then at this time.</p>' +
+        '<p class="text-[10px] font-semibold text-charcoal/60">Saves automatically. Alerts 10 min before, then on time.</p>' +
       '</div>';
     }
     function bindGoalReminderEvents() {
@@ -2056,8 +2056,8 @@
     function planGoalTimeHtml(i) {
       const times = Array.isArray(dayPlanDraft.times) ? dayPlanDraft.times : [];
       return '<div class="flex items-center gap-2 pl-8">' +
-        '<span class="text-[10px] font-bold text-charcoal/60 whitespace-nowrap">🔔 Reminder (optional)</span>' +
-        '<input type="time" data-plan-time="' + i + '" value="' + (times[i] || '') + '" aria-label="Optional reminder time for goal ' + (i + 1) + ' (alerts 10 min before)" class="plan-goal-time flex-1 min-w-0 px-2 py-1.5 rounded-xl border border-sage bg-white text-xs font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />' +
+        '<span class="text-[10px] font-bold text-charcoal/60 whitespace-nowrap">🔔 Reminder</span>' +
+        '<input type="time" data-plan-time="' + i + '" value="' + (times[i] || '') + '" aria-label="Reminder time for goal ' + (i + 1) + ' (alerts 10 min before)" class="plan-goal-time flex-1 min-w-0 px-2 py-1.5 rounded-xl border border-sage bg-white text-xs font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />' +
         (times[i] ? '<button type="button" data-plan-time-clear="' + i + '" aria-label="Remove reminder time for goal ' + (i + 1) + '" class="plan-time-clear tap-spring w-7 h-7 shrink-0 rounded-full bg-cream border border-sage text-charcoal/60 text-xs font-black flex items-center justify-center">×</button>' : '') +
       '</div>' +
       '<p class="pl-8 text-[9px] font-semibold text-charcoal/45">Alerts 10 min before, then at this time.</p>';
@@ -2409,7 +2409,7 @@
       const sameYear = a.getFullYear() === b.getFullYear();
       const left = MONTH_SHORT[a.getMonth()] + ' ' + a.getDate() + (sameYear ? '' : ', ' + a.getFullYear());
       const right = (a.getMonth() === b.getMonth() ? '' : MONTH_SHORT[b.getMonth()] + ' ') + b.getDate() + ', ' + b.getFullYear();
-      return left + ' – ' + right;
+      return left + ' - ' + right;
     }
 
     // Summary for one stored day, or null when that day has no record / nothing recorded.
@@ -2471,7 +2471,7 @@
       return level === 'high' ? '#EF4444' : level === 'moderate' ? '#F59E0B' : '#2A9D8F';
     }
 
-    function fmtOrDash(v, suffix = '') { return v === null || v === undefined ? '—' : fmtNum(Math.round(v * 10) / 10) + suffix; }
+    function fmtOrDash(v, suffix = '') { return v === null || v === undefined ? '-' : fmtNum(Math.round(v * 10) / 10) + suffix; }
 
     function renderDayDetail(key) {
       const sum = getDaySummary(key);
@@ -2496,7 +2496,7 @@
         const st = LEVEL_STYLE[lvl];
         return '<div class="rounded-xl bg-white border border-sage/70 px-2 py-1.5 text-center">' +
           '<p class="text-[9px] font-bold text-charcoal/55">' + MACRO_INFO[k].label + '</p>' +
-          '<p class="text-[11px] font-black ' + (sum.hasFood ? st.text : 'text-charcoal/40') + '">' + (sum.hasFood ? fmtNum(t[k]) : '—') + '<span class="font-bold text-charcoal/45"> / ' + fmtNum(getTargetsForDay(key)[k]) + '</span></p>' +
+          '<p class="text-[11px] font-black ' + (sum.hasFood ? st.text : 'text-charcoal/40') + '">' + (sum.hasFood ? fmtNum(t[k]) : '-') + '<span class="font-bold text-charcoal/45"> / ' + fmtNum(getTargetsForDay(key)[k]) + '</span></p>' +
           '</div>';
       }).join('');
       const goalsList = (day.goals || []).map(g => '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (g.done ? 'bg-ball/30 text-charcoal' : 'bg-cream border border-sage text-charcoal/45') + '">' + (g.done ? '✓ ' : '') + escapeHtml(g.label) + '</span>').join('');
@@ -2553,7 +2553,7 @@
         '<button data-summary-day="' + x.key + '" class="summary-day-btn tap-spring w-full text-left px-3 py-2.5 space-y-1">' +
           '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-charcoal">' + name + (x.key === todayKey ? ' · Today' : '') + '</span>' + levelBadge(s.level, s.hasFood) + '</div>' +
           '<div class="flex flex-wrap gap-x-3 text-[11px] font-bold text-charcoal/70">' +
-            '<span>🔥 ' + (s.hasFood ? fmtNum(s.totals.calories) + ' kcal' : '—') + '</span>' +
+            '<span>🔥 ' + (s.hasFood ? fmtNum(s.totals.calories) + ' kcal' : '-') + '</span>' +
             '<span>✅ ' + s.stats.totalDone + '/' + s.stats.totalMax + ' goals</span>' +
             '<span>💧 ' + s.water + '/' + s.waterTarget + '</span>' +
           '</div>' +
@@ -2574,7 +2574,7 @@
         '<div class="grid grid-cols-3 gap-2">' +
           statTile(c.daysLogged + '/7', 'Days logged', 'bg-sage/60') +
           statTile(fmtOrDash(c.avgCalories), 'Avg daily kcal') +
-          statTile(c.goalsPct === null ? '—' : c.goalsPct + '%', 'Goals completed') +
+          statTile(c.goalsPct === null ? '-' : c.goalsPct + '%', 'Goals completed') +
         '</div>' +
         '<div class="grid grid-cols-4 gap-2">' +
           statTile(fmtOrDash(c.avgMacros.protein, 'g'), 'Avg protein') +
@@ -2586,7 +2586,7 @@
         (c.daysLogged === 0 ? '<p class="text-center text-[11px] font-semibold text-charcoal/55">No days logged in this week yet.</p>' : '') +
         '</section>' +
         '<section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-2">' +
-          '<h3 class="text-sm font-extrabold text-charcoal">Day by Day (Mon – Sun)</h3>' +
+          '<h3 class="text-sm font-extrabold text-charcoal">Day by Day (Mon to Sun)</h3>' +
           c.days.map(renderDayRow).join('') +
         '</section>';
     }
@@ -2599,7 +2599,7 @@
       const keys = Array.from({ length: daysInMonth }, (_, i) => keyOfDate(new Date(y, m, i + 1)));
       const c = compileDays(keys);
 
-      // Week-by-week mini compilation (Mon–Sun weeks overlapping this month)
+      // Week-by-week mini compilation (Mon-Sun weeks overlapping this month)
       const weeks = [];
       let ws = mondayOf(first);
       while (ws <= new Date(y, m, daysInMonth)) {
@@ -2632,7 +2632,7 @@
         '<div class="grid grid-cols-3 gap-2">' +
           statTile(String(c.daysLogged), 'Active days logged', 'bg-sage/60') +
           statTile(fmtOrDash(c.avgCalories), 'Avg daily kcal') +
-          statTile(c.goalsPct === null ? '—' : c.goalsPct + '%', 'Overall goals') +
+          statTile(c.goalsPct === null ? '-' : c.goalsPct + '%', 'Overall goals') +
         '</div>' +
         '<div class="grid grid-cols-3 gap-2">' +
           statTile(fmtOrDash(c.avgMacros.protein, 'g'), 'Avg protein') +
@@ -2656,7 +2656,7 @@
               '<div class="flex gap-3 text-center">' +
                 '<div><p class="text-xs font-black text-tealcourt">' + fmtOrDash(wc.avgCalories) + '</p><p class="text-[9px] font-bold text-charcoal/55">avg kcal</p></div>' +
                 '<div><p class="text-xs font-black text-tealcourt">' + wc.daysLogged + '/' + wc.days.length + '</p><p class="text-[9px] font-bold text-charcoal/55">days logged</p></div>' +
-                '<div><p class="text-xs font-black text-tealcourt">' + (wc.goalsPct === null ? '—' : wc.goalsPct + '%') + '</p><p class="text-[9px] font-bold text-charcoal/55">goals</p></div>' +
+                '<div><p class="text-xs font-black text-tealcourt">' + (wc.goalsPct === null ? '-' : wc.goalsPct + '%') + '</p><p class="text-[9px] font-bold text-charcoal/55">goals</p></div>' +
               '</div></div>';
           }).join('') +
         '</section>' +
@@ -3145,7 +3145,7 @@
         if (!(water >= 4 && water <= 16)) water = DEFAULT_WATER_TARGET;
         const kcalRaw = document.getElementById('dayPlanKcalInput').value.trim();
         const kcal = kcalRaw === '' ? null : Math.round(Number(kcalRaw));
-        if (kcal !== null && !(kcal >= 500 && kcal <= 6000)) { showToast('Calorie target should be 500–6,000'); return; }
+        if (kcal !== null && !(kcal >= 500 && kcal <= 6000)) { showToast('Calorie target should be 500-6,000'); return; }
         commitDayPlanGoalReminders();
         if (!state.dayPlans) state.dayPlans = {};
         state.dayPlans[dayPlanKey] = { goals, waterTarget: water, kcalTarget: kcal };
