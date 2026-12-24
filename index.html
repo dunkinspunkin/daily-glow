@@ -741,6 +741,7 @@
         </div>
         <p id="reminderAutoSaveStatus" class="text-[11px] font-bold text-charcoal/55 text-center" aria-live="polite">Changes save automatically</p>
         <p id="remindersMessage" class="hidden rounded-xl px-2.5 py-2 text-[11px] font-bold text-center"></p>
+        <button id="sendTestReminderBtn" type="button" class="hidden w-full py-2.5 rounded-2xl bg-white border border-tealcourt/40 text-tealcourt font-bold text-xs tap-spring">Send Test</button>
         <button id="turnOffRemindersBtn" type="button" class="hidden w-full py-2.5 rounded-2xl bg-white border border-softred/30 text-softred font-bold text-xs tap-spring">Turn Off Reminders</button>
       </div>
     </div>
@@ -3338,7 +3339,7 @@
     async function pushApi(path, body) {
       const headers = { 'Content-Type': 'application/json' };
       if (window.__APP_TOKEN__) headers['Authorization'] = 'Bearer ' + window.__APP_TOKEN__;
-      const res = await fetch(PUSH_API_BASE + path, { method: 'POST', headers, body: JSON.stringify(body) });
+      const res = await fetch(PUSH_API_BASE + path, { method: 'POST', headers, body: JSON.stringify(body), keepalive: true });
       let data = {};
       try { data = await res.json(); } catch (e) {}
       return { status: res.status, data };
@@ -3413,6 +3414,7 @@
       const enableBtn = document.getElementById('enableRemindersBtn');
       enableBtn.classList.toggle('hidden', on);
       document.getElementById('turnOffRemindersBtn').classList.toggle('hidden', !on);
+      const testBtn = document.getElementById('sendTestReminderBtn'); if (testBtn) testBtn.classList.toggle('hidden', !on);
       document.getElementById('remindersList').innerHTML = reminderSettings.items.map(i =>
         '<div class="flex items-center gap-2.5 rounded-2xl border border-sage bg-cream px-3 py-2.5">' +
           '<label class="flex items-center gap-2.5 flex-1 min-w-0">' +
@@ -3471,7 +3473,9 @@
     }
     async function currentSubscription() {
       if (!('serviceWorker' in navigator)) return null;
-      const reg = await navigator.serviceWorker.getRegistration('./');
+      let reg = await navigator.serviceWorker.getRegistration('./');
+      if (!reg) { try { reg = await navigator.serviceWorker.register('./sw.js'); } catch (e) { reg = null; } }
+      if (reg && !reg.active) { try { reg = await navigator.serviceWorker.ready; } catch (e) {} }
       if (!reg || !reg.pushManager) return null;
       return reg.pushManager.getSubscription();
     }
@@ -3483,18 +3487,81 @@
       pushSyncTimer = setTimeout(() => { pushSyncTimer = null; resyncPushReminders(false); }, 1200);
     }
     async function resyncPushReminders(force) {
-      if (!reminderSettings.enabled || isAdminMode()) return;
+      if (isAdminMode()) return;
       try {
+        if (!reminderSettings.enabled && (!pushSupported() || Notification.permission !== 'granted')) return;
         const sub = await currentSubscription();
         if (!sub) return;
+        if (!reminderSettings.enabled) { reminderSettings.enabled = true; saveReminderSettings(); }
         const sig = JSON.stringify(reminderPayload()) + '|' + JSON.stringify(goalReminderPayload()) + '|' + tzOffsetEastMin();
         if (!force && sig === lastPushSyncSig) return;
         const r = await syncSubscriptionToServer(sub);
         if (r.data && r.data.ok) lastPushSyncSig = sig;
       } catch (e) {}
     }
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resyncPushReminders(false); });
-    window.addEventListener('load', () => { setTimeout(() => { resyncPushReminders(true); }, 1500); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { resyncPushReminders(false); checkForegroundTimedAlerts(); } });
+
+    // Foreground timed alerts: while the app is open, show a real system notification for every due
+    // timed item (same tag as the push server, so a later push replaces it instead of duplicating).
+    const FG_FIRED_KEY = 'moms_daily_glow_fg_fired_v1';
+    function showLocalNotification(title, body, tag) {
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return;
+        navigator.serviceWorker.getRegistration('./').then(reg => reg ? reg.showNotification(title, { body: body || '', icon: './icon-192.png', badge: './favicon.png', tag, data: { url: './' } }) : null).catch(() => {});
+      } catch (e) {}
+    }
+    function fgTime12(t) {
+      const p = String(t).split(':').map(Number);
+      return (p[0] % 12 || 12) + ':' + String(p[1]).padStart(2, '0') + ' ' + (p[0] >= 12 ? 'PM' : 'AM');
+    }
+    function checkForegroundTimedAlerts() {
+      try {
+        if (document.visibilityState && document.visibilityState !== 'visible') return;
+        if (isAdminMode()) return;
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const date = getTodayKey();
+        const now = new Date();
+        const mins = now.getHours() * 60 + now.getMinutes();
+        let fired = {};
+        try { fired = JSON.parse(localStorage.getItem(FG_FIRED_KEY) || '{}') || {}; } catch (e) { fired = {}; }
+        const due = [];
+        const consider = (key, time, d, title, body, tag) => {
+          if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time || '')) return;
+          if (d && d !== date) return;
+          const p = time.split(':').map(Number);
+          const target = p[0] * 60 + p[1];
+          if (mins < target || mins >= target + 15) return;
+          const k = key + '@' + date;
+          if (fired[k]) return;
+          fired[k] = 1;
+          due.push({ title, body, tag });
+        };
+      reminderPayload().forEach(i => {
+        if (!i || !i.enabled) return;
+        consider(i.id, i.time, '', i.custom ? (i.label + ' ⏰') : 'Mama, Goal tracker 🎾', i.custom ? ('Reminder: ' + i.label) : i.body, 'daily-glow-' + i.id);
+      });
+        let goals = [];
+        try { goals = goalReminderPayload(); } catch (e) { goals = []; }
+        goals.forEach(g => {
+          if (!g || !g.time || g.completedDate === date) return;
+          const p = g.time.split(':').map(Number);
+          const target = p[0] * 60 + p[1];
+          if (target - 10 >= 0 && mins >= target - 10 && mins < target) {
+            const k = 'goal10:' + g.id + '@' + date;
+            if (!fired[k]) { fired[k] = 1; due.push({ title: 'In 10 minutes: ' + g.label, body: 'Scheduled for ' + fgTime12(g.time), tag: 'daily-glow-goal10:' + g.id }); }
+          }
+          if (mins >= target && mins < target + 15) {
+            const k = 'goal0:' + g.id + '@' + date;
+            if (!fired[k]) { fired[k] = 1; due.push({ title: g.label + ' ⏰', body: 'Time for your ' + fgTime12(g.time) + ' goal!', tag: 'daily-glow-goal0:' + g.id }); }
+          }
+        });
+        Object.keys(fired).forEach(k => { if (!k.endsWith('@' + date)) delete fired[k]; });
+        try { localStorage.setItem(FG_FIRED_KEY, JSON.stringify(fired)); } catch (e) {}
+        due.forEach(d => showLocalNotification(d.title, d.body, d.tag));
+      } catch (e) {}
+    }
+    setInterval(checkForegroundTimedAlerts, 20000);
+    window.addEventListener('load', () => { setTimeout(() => { resyncPushReminders(true); checkForegroundTimedAlerts(); }, 1500); });
 
     async function syncSubscriptionToServer(sub) {
       return pushApi('/subscribe', {
@@ -3602,6 +3669,21 @@
       showRemindersMessage('Reminders are turned off.', 'info');
     }
 
+    async function sendTestReminderPush() {
+      showRemindersMessage('Sending test...', 'info');
+      try {
+        const sub = await currentSubscription();
+        if (!sub) throw new Error('Turn on reminders first.');
+        const s = await syncSubscriptionToServer(sub);
+        if (!s.data || !s.data.ok) throw new Error((s.data && s.data.error) || ('server ' + s.status));
+        const r = await pushApi('/test', { deviceId: reminderSettings.deviceId, subscription: sub.toJSON() });
+        if (!r.data || !r.data.ok) throw new Error((r.data && (r.data.detail || r.data.error)) || ('server ' + r.status));
+        showRemindersMessage('Test notification sent. Check your lock screen.', 'ok');
+      } catch (e) {
+        showRemindersMessage('Test failed: ' + (e && e.message ? e.message : e), 'error');
+      }
+    }
+
     function initReminders() {
       saveReminderSettings();
       updateRemindersDot();
@@ -3611,6 +3693,7 @@
       document.getElementById('enableRemindersBtn').addEventListener('click', enableReminders);
       document.getElementById('addCustomReminderBtn').addEventListener('click', addCustomReminder);
       document.getElementById('turnOffRemindersBtn').addEventListener('click', turnOffReminders);
+      const sendTestBtn = document.getElementById('sendTestReminderBtn'); if (sendTestBtn) sendTestBtn.addEventListener('click', sendTestReminderPush);
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
